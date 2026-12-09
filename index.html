@@ -24,13 +24,11 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .crumb{font-size:13px;letter-spacing:.06em;color:var(--grey);margin-bottom:14px}
 .hero{display:grid;gap:2px;height:clamp(260px,46vw,540px);border-radius:18px;overflow:hidden;border:1px solid rgba(0,0,0,.06);background:#fff}
 .hero.two{grid-template-columns:1fr 1fr}
-.hero button,.hero>img{display:block;width:100%;height:100%}
+.hero .cell{display:block;width:100%;height:100%;position:relative;container-type:size;overflow:hidden}
 .hero img{width:100%;height:100%;object-fit:contain;display:block;background:#fff}
 .hero.one img{object-fit:cover}
-.big{display:block;width:100%;border-radius:18px;overflow:hidden;border:1px solid rgba(0,0,0,.06);background:#fff}
-.big img{display:block;width:100%;max-height:72vh;object-fit:contain}
-.big.broken img{display:none}
-.big.broken{min-height:160px}
+.big{display:block;width:100%;height:clamp(320px,64vh,760px);position:relative;container-type:size;border-radius:18px;overflow:hidden;border:1px solid rgba(0,0,0,.06);background:#fff}
+.big img{display:block;width:100%;height:100%;object-fit:contain}
 .cap0{margin:14px 0 0;padding-bottom:44px;font-size:13px;color:var(--grey);letter-spacing:.04em}
 .sec{padding:56px 0 28px}
 .sec h2{margin:0;font-weight:400;font-size:clamp(24px,3vw,30px)}
@@ -40,10 +38,16 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .g3{grid-template-columns:repeat(3,1fr)}
 .g4{grid-template-columns:repeat(4,1fr)}
 .fig{display:block;width:100%}
-.frame{display:block;aspect-ratio:3/4;border-radius:18px;overflow:hidden;background:#F4F2EC;border:1px solid rgba(0,0,0,.06);position:relative}
+.frame{display:block;aspect-ratio:3/4;border-radius:18px;overflow:hidden;background:#F4F2EC;border:1px solid rgba(0,0,0,.06);position:relative;container-type:size}
 .frame img{width:100%;height:100%;object-fit:var(--fit);display:block}
-.frame.broken img{display:none}
-.frame.broken::after{content:'表示できません';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--grey)}
+/* 補正表の追加回転 */
+.r90 img,.r270 img{position:absolute;top:50%;left:50%;width:100cqh;height:100cqw}
+.r90 img{transform:translate(-50%,-50%) rotate(90deg)}
+.r180 img{transform:rotate(180deg)}
+.r270 img{transform:translate(-50%,-50%) rotate(270deg)}
+/* 読み込めないとき */
+.broken img{visibility:hidden}
+.broken::after{content:'画像を表示できません';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;letter-spacing:.06em;color:var(--grey);background:#F4F2EC}
 .meta{display:block;margin-top:12px;font-size:15px}
 .meta small{display:block;font-size:13px;color:var(--grey);letter-spacing:.03em}
 .more{display:block;margin:36px auto 0;min-height:44px;padding:0 32px;border:1px solid var(--rule);font-size:13px;letter-spacing:.12em;text-align:center}
@@ -67,6 +71,13 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #lb{position:fixed;inset:0;background:rgba(241,239,233,.97);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;z-index:9}
 #lb[hidden]{display:none}
 #lb img{max-width:100%;max-height:76vh;object-fit:contain;background:#fff;border-radius:12px}
+#lb img[hidden]{display:none}
+#lb img.r90,#lb img.r270{max-width:76vh;max-height:calc(100vw - 48px)}
+#lb img.r90{transform:rotate(90deg)}
+#lb img.r180{transform:rotate(180deg)}
+#lb img.r270{transform:rotate(270deg)}
+#lbMsg{margin:0;font-size:13px;letter-spacing:.06em;color:var(--grey)}
+#lbMsg[hidden]{display:none}
 #lb .lbbar{display:flex;gap:16px;align-items:center;font-size:13px;color:var(--grey)}
 #lb button{min-height:44px;min-width:44px;padding:0 14px;border:1px solid var(--rule);background:#fff;text-align:center}
 @media(max-width:700px){.g2{grid-template-columns:1fr}.g3,.g4{grid-template-columns:repeat(2,1fr)}.studs{grid-template-columns:repeat(2,1fr)}.hm-row>span{width:44px;font-size:10px}}
@@ -76,6 +87,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 <div id="app"><div class="in"><p class="note" style="padding-top:48px">読み込み中…</p></div></div>
 <div id="lb" hidden>
   <img id="lbImg" alt="" referrerpolicy="no-referrer">
+  <p id="lbMsg" hidden>画像を表示できません</p>
   <div class="lbbar"><button data-act="prev" aria-label="前の作品">‹</button><span id="lbCap"></span><button data-act="next" aria-label="次の作品">›</button><button data-act="close" aria-label="閉じる">×</button></div>
 </div>
 <script>
@@ -97,10 +109,26 @@ const NUM = ['Zero','One','Two','Three','Four','Five','Six','Seven','Eight','Nin
 document.documentElement.style.setProperty('--fit', IMAGE_FIT);
 const app = document.getElementById('app');
 const lb = document.getElementById('lb'), lbImg = document.getElementById('lbImg'), lbCap = document.getElementById('lbCap');
+const lbMsg = document.getElementById('lbMsg');
 let DATA, ALL = [], BYID = {}, COUNT = {}, CUR = [], LB = 0, shown = RECENT_STEP;
 const THUMB = (id, w) => 'https://drive.google.com/thumbnail?sz=w' + w + '&id=' + id;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt = d => d ? d.slice(0,4) + '.' + d.slice(4,6) + '.' + d.slice(6,8) : '';
+const rc = w => w.x ? ' r' + w.x : '';
+function pic(w, size, eager) {
+  return '<img' + (eager ? '' : ' loading="lazy"') + ' referrerpolicy="no-referrer" src="' + THUMB(w.id, size) + '" alt="' + esc((w.s || '') + ' ' + fmt(w.d)) + '" onerror="imgErr(this)">';
+}
+// 1回だけ1.5秒後に取り直し、それでも失敗したら枠に「画像を表示できません」
+function imgErr(el) {
+  if (!el.dataset.retry) {
+    el.dataset.retry = '1';
+    setTimeout(function () { el.src = el.src + '&r=' + Date.now(); }, 1500);
+    return;
+  }
+  const box = el.closest('.frame,.big,.cell');
+  if (box) box.classList.add('broken');
+}
+lbImg.onerror = function () { lbImg.hidden = true; lbMsg.hidden = false; };
 function ayStart() {
   if (ACADEMIC_YEAR) return ACADEMIC_YEAR;
   if (!ALL.length) return new Date().getFullYear();
@@ -111,7 +139,7 @@ function ayStart() {
 }
 function fig(w, mode) {
   const meta = mode === 'name' ? esc(w.s) + '<small>' + fmt(w.d) + '</small>' : '<small>' + fmt(w.d) + '</small>';
-  return '<button class="fig" data-act="open" data-id="' + w.id + '"><span class="frame"><img loading="lazy" referrerpolicy="no-referrer" src="' + THUMB(w.id,700) + '" alt="' + esc(w.s) + ' ' + fmt(w.d) + '" onerror="this.parentNode.classList.add(\'broken\')"></span><span class="meta">' + meta + '</span></button>';
+  return '<button class="fig" data-act="open" data-id="' + w.id + '"><span class="frame' + rc(w) + '">' + pic(w, 700) + '</span><span class="meta">' + meta + '</span></button>';
 }
 function chip(code, val, text, cur) {
   return '<button class="chip' + (val === cur ? ' on' : '') + '" data-act="month" data-code="' + code + '" data-month="' + val + '">' + text + '</button>';
@@ -125,18 +153,18 @@ function foot() {
 function init(d) {
   DATA = d;
   DATA.students.forEach(s => {
-    s.works = s.works.map(a => ({ id: a[0], d: a[1], t: a[2], s: s.label }));
+    s.works = s.works.map(a => ({ id: a[0], d: a[1], t: a[2], w: a[3] || 0, h: a[4] || 0, x: a[5] || 0, s: s.label }));
     s.works.forEach(w => { ALL.push(w); BYID[w.id] = w; COUNT[w.d] = (COUNT[w.d] || 0) + 1; });
   });
   ALL.sort((a, b) => (b.d + b.t).localeCompare(a.d + a.t));
   renderHome();
 }
 function heroHtml() {
-  if (HERO_FILE_ID) return '<div class="hero one"><img referrerpolicy="no-referrer" src="' + THUMB(HERO_FILE_ID,1600) + '" alt=""></div>';
+  if (HERO_FILE_ID) return '<div class="hero one"><div class="cell">' + pic({ id: HERO_FILE_ID, s: '', d: '' }, 1600, true) + '</div></div>';
   const a = ALL[0];
   const b = ALL.find(w => w.s !== a.s);
   const pick = b ? [a, b] : [a];
-  return '<div class="hero ' + (pick.length === 2 ? 'two' : 'one') + '">' + pick.map(w => '<button data-act="open" data-id="' + w.id + '"><img referrerpolicy="no-referrer" src="' + THUMB(w.id,1200) + '" alt="' + esc(w.s) + ' ' + fmt(w.d) + '"></button>').join('') + '</div>';
+  return '<div class="hero ' + (pick.length === 2 ? 'two' : 'one') + '">' + pick.map(w => '<button class="cell' + rc(w) + '" data-act="open" data-id="' + w.id + '">' + pic(w, 1200, true) + '</button>').join('') + '</div>';
 }
 function yearStrip() {
   const asc = ALL.slice().reverse(), n = asc.length;
@@ -217,7 +245,7 @@ function renderStudent(code, month) {
   app.innerHTML =
     '<div class="band e"><div class="in">' + bar(ay) +
       '<div class="ttl"><div class="crumb"><button data-act="home">CROQUIS ARCHIVE</button> / ' + esc(s.label.toUpperCase()) + '</div><h1>' + esc(s.label) + '</h1><p class="en">' + first.d.slice(0,4) + ' — DAILY DRAWING</p><p class="en">' + ws.length + ' WORKS / ' + days + ' DAYS</p></div>' +
-      '<button class="big" data-act="open" data-id="' + last.id + '"><img referrerpolicy="no-referrer" src="' + THUMB(last.id,1400) + '" alt="" onerror="this.parentNode.classList.add(\'broken\')"></button>' +
+      '<button class="big' + rc(last) + '" data-act="open" data-id="' + last.id + '">' + pic(last, 1400, true) + '</button>' +
       '<p class="cap0">毎日の観察と描画の記録</p></div></div>' +
     '<div class="band"><div class="in">' +
       '<section class="sec">' + grp('The Beginning', fym, begin) + (later.length ? '<hr class="hr">' + grp(laterTitle, lym, later) : '') + '</section>' +
@@ -229,6 +257,9 @@ function renderStudent(code, month) {
 }
 function showLb() {
   const w = CUR[LB];
+  lbImg.hidden = false;
+  lbMsg.hidden = true;
+  lbImg.className = w.x ? 'r' + w.x : '';
   lbImg.src = THUMB(w.id, 1600);
   lbImg.alt = w.s + ' ' + fmt(w.d);
   lbCap.textContent = fmt(w.d) + '  ' + w.s;
