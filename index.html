@@ -22,17 +22,32 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .ttl .en{margin:10px 0 0;font-size:13px;color:var(--grey);letter-spacing:.05em}
 .ttl .tag{margin:6px 0 0;font-size:17px}
 .crumb{font-size:13px;letter-spacing:.06em;color:var(--grey);margin-bottom:14px}
-/* トップの大きな作品：高さをそろえて中央に */
+/* 大きな作品（トップは2枚、学生ページは最初と最新）：高さをそろえて中央に */
+#heroBox{transition:opacity .35s ease}
 .hero{display:flex;align-items:flex-start;gap:2px;margin:0 auto;border-radius:18px;overflow:hidden;border:1px solid rgba(0,0,0,.06);background:#fff}
-.hero .cell{display:block;flex-basis:0;flex-shrink:1;min-width:0;aspect-ratio:var(--a);position:relative;container-type:size;overflow:hidden}
+.hero .cell{display:block;flex-basis:0;flex-shrink:1;min-width:0;aspect-ratio:var(--a);position:relative;container-type:size;overflow:hidden;transition:opacity .2s}
+.hero .cell.busy{opacity:.55}
 .hero img{width:100%;height:100%;object-fit:cover;display:block;background:#fff}
-/* 学生ページの最新作：作品の比のままの枠 */
-.big{display:block;margin:0 auto;aspect-ratio:var(--a);width:min(100%,calc(70vh * var(--a)));position:relative;container-type:size;border-radius:18px;overflow:hidden;border:1px solid rgba(0,0,0,.06);background:#fff}
-.big img{display:block;width:100%;height:100%;object-fit:cover}
-.cap0{margin:14px 0 0;padding-bottom:44px;font-size:13px;color:var(--grey);letter-spacing:.04em}
+.hcap,.pcap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 20px;width:100%;max-width:var(--hw,100%);margin:14px auto 0;font-size:13px;color:var(--grey);letter-spacing:.04em}
+.hcap button{font-size:13px;letter-spacing:.04em;color:var(--grey);text-decoration:underline;text-underline-offset:3px}
+.hcap .hint{letter-spacing:.12em}
+.pcap{padding-bottom:44px;letter-spacing:.06em}
+.cap0{margin:6px 0 0;padding-bottom:44px;font-size:13px;color:var(--grey);letter-spacing:.04em}
 .sec{padding:56px 0 28px}
 .sec h2{margin:0;font-weight:400;font-size:clamp(24px,3vw,30px)}
 .sec .sub{margin:4px 0 28px;font-size:15px;color:var(--grey)}
+/* パラパラ漫画 */
+.fstage{display:block;margin:0 auto;aspect-ratio:var(--a);width:min(100%,calc(64vh * var(--a)));position:relative;container-type:size;background:#fff;border:1px solid rgba(0,0,0,.06);border-radius:18px;overflow:hidden}
+.fstage img{width:100%;height:100%;object-fit:contain;display:block}
+.fctl{display:flex;align-items:center;gap:16px;margin:20px auto 0;max-width:640px}
+.fctl button{min-height:44px;min-width:88px;border:1px solid var(--rule);background:#fff;font-size:13px;letter-spacing:.12em;text-align:center}
+.fctl input[type=range]{flex:1;min-width:0;accent-color:var(--ink)}
+.fcap{font-size:13px;color:var(--grey);letter-spacing:.04em;min-width:9em;text-align:right}
+/* 補正表の追加回転 */
+.r90 img,.r270 img{position:absolute;top:50%;left:50%;width:100cqh;height:100cqw}
+.r90 img{transform:translate(-50%,-50%) rotate(90deg)}
+.r180 img{transform:rotate(180deg)}
+.r270 img{transform:translate(-50%,-50%) rotate(270deg)}
 /* 行ごとに高さをそろえて横幅いっぱいに詰める並べ方 */
 .jg{width:100%}
 .jr{display:flex;align-items:flex-start;gap:16px;margin-bottom:28px}
@@ -41,11 +56,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .fig{display:block;width:100%}
 .frame{display:block;width:100%;aspect-ratio:var(--a,.75);border-radius:10px;overflow:hidden;background:#F4F2EC;border:1px solid rgba(0,0,0,.06);position:relative;container-type:size}
 .frame img{width:100%;height:100%;object-fit:cover;display:block}
-/* 補正表の追加回転 */
-.r90 img,.r270 img{position:absolute;top:50%;left:50%;width:100cqh;height:100cqw}
-.r90 img{transform:translate(-50%,-50%) rotate(90deg)}
-.r180 img{transform:rotate(180deg)}
-.r270 img{transform:translate(-50%,-50%) rotate(270deg)}
+.r90 img,.r270 img{width:100cqh;height:100cqw}
 /* 読み込めないとき */
 .broken img{visibility:hidden}
 .broken::after{content:'画像を表示できません';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;letter-spacing:.06em;color:var(--grey);background:#F4F2EC}
@@ -83,7 +94,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #lbMsg[hidden]{display:none}
 #lb .lbbar{display:flex;gap:16px;align-items:center;font-size:13px;color:var(--grey)}
 #lb button{min-height:44px;min-width:44px;padding:0 14px;border:1px solid var(--rule);background:#fff;text-align:center}
-@media(max-width:700px){.studs{grid-template-columns:repeat(2,1fr)}.hm-row>span{width:44px;font-size:10px}.jr{gap:10px;margin-bottom:20px}.meta{font-size:13px}.meta small{font-size:11px}}
+@media(max-width:700px){.studs{grid-template-columns:repeat(2,1fr)}.hm-row>span{width:44px;font-size:10px}.jr{gap:10px;margin-bottom:20px}.meta{font-size:13px}.meta small{font-size:11px}.fctl{gap:10px}.fctl button{min-width:72px}.fcap{min-width:7em;font-size:12px}}
 </style>
 </head>
 <body>
@@ -105,14 +116,15 @@ window.onerror = function (msg, src, line) { showErr_(msg + '（' + line + '行�
 setTimeout(function () { if (!LOADED) showErr_('データの読み込みに時間がかかっています。ページを再読み込みしてください。'); }, 20000);
 </script>
 <script>
-const HERO_FILE_ID = '';
 const RECENT_STEP = 8;
 const ACADEMIC_YEAR = 2026;   // 年度（4月始まり）。0にすると最初の作品の日付から自動で決める
-// ▼ 作品の大きさの調整はここ ▼
+// ▼ 作品の大きさの調整 ▼
 const ROW_SCALE = 1.3;        // 行の高さの倍率（パソコン）。大きくしたいときはこの数字を上げる
 const MOBILE_SCALE = 0.7;     // スマホ幅（640px未満）で、さらにかける倍率
+// ▼ パラパラ漫画の調整 ▼
+const FLIP_MS = 220;          // 1コマの長さ（ミリ秒）。小さいほど速い
+const FLIP_ONE_PER_DAY = false; // true にすると、1日につき最後の1枚だけを使う
 // ▲ ここまで ▲
-// 行の高さの基準値（px）。ROW_SCALE がかかる
 const ROW_H = { recent: 300, year: 260, pair: 340, archive: 190 };
 const GAP = 16;               // 横の間隔（CSSの .jr の gap と同じ値）
 const MON = ['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
@@ -120,11 +132,13 @@ const NUM = ['Zero','One','Two','Three','Four','Five','Six','Seven','Eight','Nin
 const app = document.getElementById('app');
 const lb = document.getElementById('lb'), lbImg = document.getElementById('lbImg'), lbCap = document.getElementById('lbCap');
 const lbMsg = document.getElementById('lbMsg'), lbp = document.getElementById('lbp');
-let DATA, ALL = [], BYID = {}, COUNT = {}, CUR = [], LB = 0, shown = RECENT_STEP, JG = {};
+let DATA, ALL = [], BYID = {}, COUNT = {}, CUR = [], LB = 0, shown = RECENT_STEP, JG = {}, HEROP = [], MULTI = false;
+let FL = { ws: [], i: 0, timer: null, ok: {} };
 const THUMB = (id, w) => 'https://drive.google.com/thumbnail?sz=w' + w + '&id=' + id;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt = d => d ? d.slice(0,4) + '.' + d.slice(4,6) + '.' + d.slice(6,8) : '';
 const rc = w => w.x ? ' r' + w.x : '';
+const dUTC = d => Date.UTC(+d.slice(0,4), +d.slice(4,6) - 1, +d.slice(6,8));
 // 作品の縦横比（幅÷高さ）。寸法がなければ3:4とみなす
 const ar = w => { const a = (w.w && w.h) ? w.w / w.h : 0.75; return Math.max(0.3, Math.min(3.5, a)); };
 // 表示幅に合ったサムネイルの大きさを選ぶ
@@ -139,7 +153,7 @@ function imgErr(el) {
     setTimeout(function () { el.src = el.src + '&r=' + Date.now(); }, 1500);
     return;
   }
-  const box = el.closest('.frame,.big,.cell');
+  const box = el.closest('.frame,.cell');
   if (box) box.classList.add('broken');
 }
 lbImg.onerror = function () { lbImg.hidden = true; lbMsg.hidden = false; };
@@ -205,25 +219,66 @@ function init(d) {
     s.works.forEach(w => { ALL.push(w); BYID[w.id] = w; COUNT[w.d] = (COUNT[w.d] || 0) + 1; });
   });
   ALL.sort((a, b) => (b.d + b.t).localeCompare(a.d + a.t));
+  MULTI = new Set(ALL.map(w => w.s)).size > 1;
   renderHome();
 }
-function heroHtml() {
-  if (HERO_FILE_ID) return '<div class="hero" id="hero" data-a="1.5" data-n="1"><div class="cell" style="flex-grow:1;--a:1.5">' + pic({ id: HERO_FILE_ID, s: '', d: '' }, 1600, true) + '</div></div>';
-  const a = ALL[0];
-  const b = ALL.find(w => w.s !== a.s);
-  const pick = b ? [a, b] : [a];
+// ---- 大きな作品の並び（トップの2枚／学生ページの最初と最新） ----
+function heroRow(pick, act) {
   const A = pick.reduce((s, w) => s + ar(w), 0);
-  return '<div class="hero" id="hero" data-a="' + A.toFixed(4) + '" data-n="' + pick.length + '">' +
-    pick.map(w => '<button class="cell' + rc(w) + '" style="flex-grow:' + ar(w).toFixed(4) + ';--a:' + ar(w).toFixed(4) + '" data-act="open" data-id="' + w.id + '">' + pic(w, 1400, true) + '</button>').join('') +
+  return '<div class="hero" data-a="' + A.toFixed(4) + '" data-n="' + pick.length + '">' +
+    pick.map((w, i) => '<button class="cell' + rc(w) + '" style="flex-grow:' + ar(w).toFixed(4) + ';--a:' + ar(w).toFixed(4) + '" data-act="' + act + '" data-i="' + i + '" data-id="' + w.id + '">' + pic(w, 1400, true) + '</button>').join('') +
     '</div>';
 }
-// トップの2枚の高さを画面幅に合わせて決め、合計の幅で中央に置く
+// 高さを画面幅に合わせて決め、合計の幅で中央に置く。下の説明文も同じ幅にそろえる
 function setHero() {
-  const el = document.getElementById('hero');
-  if (!el) return;
   const H = Math.max(260, Math.min(540, window.innerWidth * 0.46));
-  const n = +el.dataset.n;
-  el.style.maxWidth = Math.round(+el.dataset.a * H + 2 * (n - 1) + 2) + 'px';
+  document.querySelectorAll('.hero').forEach((el, k) => {
+    const w = Math.round(+el.dataset.a * H + 2 * (+el.dataset.n - 1) + 2) + 'px';
+    el.style.maxWidth = w;
+    if (k === 0) document.documentElement.style.setProperty('--hw', w);
+  });
+}
+function pickHero() {
+  const a = ALL[0];
+  const b = ALL.find(w => w.s !== a.s);
+  HEROP = b ? [a, b] : [a];
+}
+function heroCapHtml() {
+  return HEROP.map(w => '<button data-act="open" data-id="' + w.id + '">' + esc(w.s) + '　' + fmt(w.d) + '</button>').join('') + '<span class="hint">TAP TO SHUFFLE</span>';
+}
+function randomWork(avoidIds, avoidStudent) {
+  for (let k = 0; k < 60; k++) {
+    const w = ALL[Math.floor(Math.random() * ALL.length)];
+    if (avoidIds.indexOf(w.id) < 0 && (!avoidStudent || w.s !== avoidStudent)) return w;
+  }
+  return ALL[Math.floor(Math.random() * ALL.length)];
+}
+// タップした1枚を別の作品に入れ替える。読み込めてから切り替える
+function shuffleHero(i, n) {
+  n = n || 0;
+  if (n > 3 || !HEROP[i]) return;
+  const cell = document.querySelector('#heroBox .cell[data-i="' + i + '"]');
+  if (n === 0 && cell && cell.classList.contains('busy')) return;
+  if (cell) cell.classList.add('busy');
+  const other = HEROP[1 - i];
+  const w = randomWork(HEROP.map(x => x.id), (other && MULTI) ? other.s : null);
+  const im = new Image();
+  im.referrerPolicy = 'no-referrer';
+  im.onload = function () { HEROP[i] = w; drawHero(); };
+  im.onerror = function () { shuffleHero(i, n + 1); };
+  im.src = THUMB(w.id, 1400);
+}
+function drawHero() {
+  const box = document.getElementById('heroBox');
+  if (!box) return;
+  box.style.opacity = 0;
+  setTimeout(function () {
+    box.innerHTML = heroRow(HEROP, 'shuffle');
+    const cap = document.getElementById('hcap');
+    if (cap) cap.innerHTML = heroCapHtml();
+    setHero();
+    box.style.opacity = 1;
+  }, 180);
 }
 function yearPicks() {
   const asc = ALL.slice().reverse(), n = asc.length;
@@ -263,14 +318,17 @@ function renderRecent() {
 }
 function renderHome() {
   closeLb();
+  flipStop();
   JG = {};
   shown = RECENT_STEP;
   if (!ALL.length) { app.innerHTML = '<div class="in"><p class="note" style="padding-top:48px">準備中です。</p></div>'; LOADED = true; return; }
   const ay = ayStart();
+  pickHero();
   app.innerHTML =
     '<div class="band e"><div class="in">' + bar(ay) +
       '<div class="ttl"><h1>CROQUIS</h1><p class="jp">毎日なにかを見て、なにかを描こう。</p><p class="en">DAILY DRAWING ARCHIVE</p><p class="tag">他人のつくったものをよく見よう。</p></div>' +
-      heroHtml() +
+      '<div id="heroBox">' + heroRow(HEROP, 'shuffle') + '</div>' +
+      '<div class="hcap" id="hcap">' + heroCapHtml() + '</div>' +
       '<p class="cap0">' + ay + ' — STUDENT DRAWING PROJECT</p></div></div>' +
     '<div class="band"><div class="in">' +
       '<section class="sec"><h2>Recent Works</h2><p class="sub">最近の作品</p>' + jg('recent', ALL.slice(0, shown), 'name', ROW_H.recent) + '<button class="more" id="moreBtn" data-act="more">MORE</button></section>' +
@@ -285,13 +343,73 @@ function renderHome() {
 function grp(key, title, ym, arr) {
   return '<div><h2>' + title + '</h2><p class="sub">' + MON[+ym.slice(4) - 1] + ' ' + ym.slice(0,4) + '</p>' + jg(key, arr, 'date', ROW_H.pair) + '</div>';
 }
+// ---- パラパラ漫画 ----
+function flipUrl(w) { return THUMB(w.id, 1000); }
+// 先読み。ok の値：なし=未要求 / false=読み込み中 / true=読み込み済み / 'err'=失敗
+function flipPre(i) {
+  const w = FL.ws[i];
+  if (!w || FL.ok[w.id] !== undefined) return;
+  FL.ok[w.id] = false;
+  const im = new Image();
+  im.referrerPolicy = 'no-referrer';
+  im.onload = function () { FL.ok[w.id] = true; };
+  im.onerror = function () { FL.ok[w.id] = 'err'; };
+  im.src = flipUrl(w);
+}
+function flipShow(j) {
+  const w = FL.ws[j];
+  const st = document.getElementById('fstage'), im = document.getElementById('fimg');
+  if (!w || !st || !im) return;
+  FL.i = j;
+  st.className = 'fstage' + rc(w);
+  im.src = flipUrl(w);
+  document.getElementById('frange').value = j;
+  document.getElementById('fcap').textContent = fmt(w.d) + '　' + (j + 1) + ' / ' + FL.ws.length;
+}
+// 次のコマが読み込めていれば進み、まだなら待つ（失敗したコマは飛ばす）
+function flipTick() {
+  const n = FL.ws.length;
+  for (let k = 1; k <= n; k++) {
+    const j = (FL.i + k) % n, w = FL.ws[j];
+    if (FL.ok[w.id] === 'err') continue;
+    if (FL.ok[w.id] === true) flipShow(j);
+    else flipPre(j);
+    break;
+  }
+  for (let k = 1; k <= 4; k++) flipPre((FL.i + k) % n);
+}
+function flipToggle() {
+  if (FL.timer) { flipStop(); return; }
+  const n = FL.ws.length;
+  if (n < 2) return;
+  for (let k = 0; k < 5; k++) flipPre((FL.i + k) % n);
+  FL.timer = setInterval(flipTick, FLIP_MS);
+  const b = document.getElementById('fplay');
+  if (b) b.textContent = 'PAUSE';
+}
+function flipStop() {
+  if (FL.timer) { clearInterval(FL.timer); FL.timer = null; }
+  const b = document.getElementById('fplay');
+  if (b) b.textContent = 'PLAY';
+}
+function flipSection() {
+  const fw = FL.ws;
+  if (fw.length < 2) return '';
+  const as = fw.map(ar).sort((a, b) => a - b);
+  const fa = as[Math.floor(as.length / 2)];
+  return '<section class="sec"><h2>Flipbook</h2><p class="sub">描いた順に、パラパラと。</p>' +
+    '<div class="fstage" id="fstage" style="--a:' + fa.toFixed(4) + '"><img id="fimg" alt="" referrerpolicy="no-referrer"></div>' +
+    '<div class="fctl"><button id="fplay" data-act="fplay">PLAY</button><input type="range" id="frange" min="0" max="' + (fw.length - 1) + '" value="0" aria-label="コマ送り"><span class="fcap" id="fcap"></span></div></section>';
+}
 function renderStudent(code, month) {
   closeLb();
+  flipStop();
   JG = {};
   const s = DATA.students.find(x => x.code === code);
   const ws = s.works;
   const ay = ayStart();
   if (!ws.length) {
+    FL = { ws: [], i: 0, timer: null, ok: {} };
     app.innerHTML = '<div class="band e"><div class="in">' + bar(ay) + '<div class="ttl"><div class="crumb"><button data-act="home">CROQUIS ARCHIVE</button> / ' + esc(s.label.toUpperCase()) + '</div><h1>' + esc(s.label) + '</h1><p class="en">まだ作品がありません。</p></div></div></div>' + foot();
     return;
   }
@@ -302,21 +420,35 @@ function renderStudent(code, month) {
   const n = (+lym.slice(0,4) - +fym.slice(0,4)) * 12 + (+lym.slice(4) - +fym.slice(4));
   const laterTitle = (NUM[n] || n) + ' Month' + (n > 1 ? 's' : '') + ' Later';
   const days = new Set(ws.map(w => w.d)).size;
+  const span = Math.round((dUTC(last.d) - dUTC(first.d)) / 86400000);
   const list = month === 'ALL' ? ws : ws.filter(w => w.d.slice(0,6) === month);
   CUR = list;
   const yms = Array.from(new Set(ws.map(w => w.d.slice(0,6))));
+  let fws = ws;
+  if (FLIP_ONE_PER_DAY) {
+    const byDay = {};
+    ws.forEach(w => { byDay[w.d] = w; });
+    fws = Object.keys(byDay).sort().map(k => byDay[k]);
+  }
+  FL = { ws: fws, i: 0, timer: null, ok: {} };
+  const pair = first.id !== last.id ? [first, last] : [last];
+  const pcap = pair.length === 2
+    ? 'FIRST ' + fmt(first.d) + ' / LATEST ' + fmt(last.d) + ' · ' + span + ' DAYS'
+    : 'LATEST ' + fmt(last.d);
   app.innerHTML =
     '<div class="band e"><div class="in">' + bar(ay) +
       '<div class="ttl"><div class="crumb"><button data-act="home">CROQUIS ARCHIVE</button> / ' + esc(s.label.toUpperCase()) + '</div><h1>' + esc(s.label) + '</h1><p class="en">' + first.d.slice(0,4) + ' — DAILY DRAWING</p><p class="en">' + ws.length + ' WORKS / ' + days + ' DAYS</p></div>' +
-      '<button class="big' + rc(last) + '" style="--a:' + ar(last).toFixed(4) + '" data-act="open" data-id="' + last.id + '">' + pic(last, 1400, true) + '</button>' +
-      '<p class="cap0">毎日の観察と描画の記録</p></div></div>' +
+      heroRow(pair, 'open') +
+      '<p class="pcap">' + pcap + '</p></div></div>' +
     '<div class="band"><div class="in">' +
+      flipSection() +
       '<section class="sec">' + grp('begin', 'The Beginning', fym, begin) + (later.length ? '<hr class="hr">' + grp('later', laterTitle, lym, later) : '') + '</section>' +
       '<section class="sec"><h2>Archive</h2><p class="sub">制作の記録</p>' +
         '<div class="chips">' + chip(code,'ALL','ALL',month) + yms.map(ym => chip(code, ym, ym.slice(0,4) + '.' + ym.slice(4), month)).join('') + '</div>' +
         jg('arch', list, 'date', ROW_H.archive) + '</section>' +
     '</div></div>' + foot();
   layoutAll();
+  if (fws.length > 1) flipShow(0);
   window.scrollTo(0, 0);
 }
 function showLb() {
@@ -347,9 +479,18 @@ document.addEventListener('click', e => {
   else if (a === 'month') renderStudent(t.dataset.code, t.dataset.month);
   else if (a === 'more') { shown += RECENT_STEP; renderRecent(); }
   else if (a === 'open') openLb(t.dataset.id);
+  else if (a === 'shuffle') shuffleHero(+t.dataset.i);
+  else if (a === 'fplay') flipToggle();
   else if (a === 'prev') step(-1);
   else if (a === 'next') step(1);
   else if (a === 'close') closeLb();
+});
+// パラパラ漫画のスライダー
+document.addEventListener('input', e => {
+  if (e.target.id !== 'frange') return;
+  const j = +e.target.value;
+  flipShow(j);
+  for (let k = 1; k <= 4; k++) flipPre((j + k) % FL.ws.length);
 });
 document.addEventListener('keydown', e => {
   if (lb.hidden) return;
@@ -357,6 +498,8 @@ document.addEventListener('keydown', e => {
   if (e.key === 'ArrowLeft') step(-1);
   if (e.key === 'ArrowRight') step(1);
 });
+// 別のタブに移ったらパラパラ漫画を止める
+document.addEventListener('visibilitychange', () => { if (document.hidden) flipStop(); });
 // 画面幅が変わったら並べ直す
 let lastW = window.innerWidth, resizeT = null;
 window.addEventListener('resize', () => {
