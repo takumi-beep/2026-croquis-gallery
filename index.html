@@ -6,7 +6,7 @@
 <title>CROQUIS | Daily Drawing Archive</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500&display=swap">
 <style>
-:root{--ecru:#F1EFE9;--ink:#222120;--grey:#6B685F;--rule:#DDD9CF;--tile:#EFECE5;--fit:contain}
+:root{--ecru:#F1EFE9;--ink:#222120;--grey:#6B685F;--rule:#DDD9CF;--tile:#EFECE5}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--ecru)}
 body{color:var(--ink);font-family:'Noto Sans JP',sans-serif;font-weight:400;line-height:1.7}
@@ -22,24 +22,25 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .ttl .en{margin:10px 0 0;font-size:13px;color:var(--grey);letter-spacing:.05em}
 .ttl .tag{margin:6px 0 0;font-size:17px}
 .crumb{font-size:13px;letter-spacing:.06em;color:var(--grey);margin-bottom:14px}
-.hero{display:grid;gap:2px;height:clamp(260px,46vw,540px);border-radius:18px;overflow:hidden;border:1px solid rgba(0,0,0,.06);background:#fff}
-.hero.two{grid-template-columns:1fr 1fr}
-.hero .cell{display:block;width:100%;height:100%;position:relative;container-type:size;overflow:hidden}
-.hero img{width:100%;height:100%;object-fit:contain;display:block;background:#fff}
-.hero.one img{object-fit:cover}
-.big{display:block;width:100%;height:clamp(320px,64vh,760px);position:relative;container-type:size;border-radius:18px;overflow:hidden;border:1px solid rgba(0,0,0,.06);background:#fff}
-.big img{display:block;width:100%;height:100%;object-fit:contain}
+/* トップの大きな作品：高さをそろえて中央に */
+.hero{display:flex;align-items:flex-start;gap:2px;margin:0 auto;border-radius:18px;overflow:hidden;border:1px solid rgba(0,0,0,.06);background:#fff}
+.hero .cell{display:block;flex-basis:0;flex-shrink:1;min-width:0;aspect-ratio:var(--a);position:relative;container-type:size;overflow:hidden}
+.hero img{width:100%;height:100%;object-fit:cover;display:block;background:#fff}
+/* 学生ページの最新作：作品の比のままの枠 */
+.big{display:block;margin:0 auto;aspect-ratio:var(--a);width:min(100%,calc(70vh * var(--a)));position:relative;container-type:size;border-radius:18px;overflow:hidden;border:1px solid rgba(0,0,0,.06);background:#fff}
+.big img{display:block;width:100%;height:100%;object-fit:cover}
 .cap0{margin:14px 0 0;padding-bottom:44px;font-size:13px;color:var(--grey);letter-spacing:.04em}
 .sec{padding:56px 0 28px}
 .sec h2{margin:0;font-weight:400;font-size:clamp(24px,3vw,30px)}
 .sec .sub{margin:4px 0 28px;font-size:15px;color:var(--grey)}
-.grid{display:grid;gap:28px 24px}
-.g2{grid-template-columns:repeat(2,1fr)}
-.g3{grid-template-columns:repeat(3,1fr)}
-.g4{grid-template-columns:repeat(4,1fr)}
+/* 行ごとに高さをそろえて横幅いっぱいに詰める並べ方 */
+.jg{width:100%}
+.jr{display:flex;align-items:flex-start;gap:16px;margin-bottom:28px}
+.ji{flex-basis:0;flex-shrink:1;min-width:0}
+.jf{flex-basis:0}
 .fig{display:block;width:100%}
-.frame{display:block;aspect-ratio:3/4;border-radius:18px;overflow:hidden;background:#F4F2EC;border:1px solid rgba(0,0,0,.06);position:relative;container-type:size}
-.frame img{width:100%;height:100%;object-fit:var(--fit);display:block}
+.frame{display:block;width:100%;aspect-ratio:var(--a,.75);border-radius:10px;overflow:hidden;background:#F4F2EC;border:1px solid rgba(0,0,0,.06);position:relative;container-type:size}
+.frame img{width:100%;height:100%;object-fit:cover;display:block}
 /* 補正表の追加回転 */
 .r90 img,.r270 img{position:absolute;top:50%;left:50%;width:100cqh;height:100cqw}
 .r90 img{transform:translate(-50%,-50%) rotate(90deg)}
@@ -48,9 +49,9 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 /* 読み込めないとき */
 .broken img{visibility:hidden}
 .broken::after{content:'画像を表示できません';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;letter-spacing:.06em;color:var(--grey);background:#F4F2EC}
-.meta{display:block;margin-top:12px;font-size:15px}
+.meta{display:block;margin-top:10px;font-size:15px}
 .meta small{display:block;font-size:13px;color:var(--grey);letter-spacing:.03em}
-.more{display:block;margin:36px auto 0;min-height:44px;padding:0 32px;border:1px solid var(--rule);font-size:13px;letter-spacing:.12em;text-align:center}
+.more{display:block;margin:20px auto 0;min-height:44px;padding:0 32px;border:1px solid var(--rule);font-size:13px;letter-spacing:.12em;text-align:center}
 .more[hidden]{display:none}
 .studs{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 .stu{display:block;width:100%;background:var(--tile);border-radius:6px;padding:18px 20px 16px}
@@ -68,8 +69,10 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .chip{min-height:44px;padding:0 18px;border:1px solid var(--rule);font-size:13px;display:inline-flex;align-items:center}
 .chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
 .foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:28px 0 40px;font-size:12px;letter-spacing:.08em;color:var(--grey)}
-#lb{position:fixed;inset:0;background:rgba(241,239,233,.97);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;z-index:9}
+/* 拡大表示 */
+#lb{position:fixed;inset:0;background:rgba(241,239,233,.97);z-index:9}
 #lb[hidden]{display:none}
+#lb .lbp{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;width:100%;height:100%}
 #lb img{max-width:100%;max-height:76vh;object-fit:contain;background:#fff;border-radius:12px}
 #lb img[hidden]{display:none}
 #lb img.r90,#lb img.r270{max-width:76vh;max-height:calc(100vw - 48px)}
@@ -80,15 +83,17 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #lbMsg[hidden]{display:none}
 #lb .lbbar{display:flex;gap:16px;align-items:center;font-size:13px;color:var(--grey)}
 #lb button{min-height:44px;min-width:44px;padding:0 14px;border:1px solid var(--rule);background:#fff;text-align:center}
-@media(max-width:700px){.g2{grid-template-columns:1fr}.g3,.g4{grid-template-columns:repeat(2,1fr)}.studs{grid-template-columns:repeat(2,1fr)}.hm-row>span{width:44px;font-size:10px}}
+@media(max-width:700px){.studs{grid-template-columns:repeat(2,1fr)}.hm-row>span{width:44px;font-size:10px}.jr{gap:10px;margin-bottom:20px}.meta{font-size:13px}.meta small{font-size:11px}}
 </style>
 </head>
 <body>
 <div id="app"><div class="in"><p class="note" style="padding-top:48px">読み込み中…</p></div></div>
 <div id="lb" hidden>
-  <img id="lbImg" alt="" referrerpolicy="no-referrer">
-  <p id="lbMsg" hidden>画像を表示できません</p>
-  <div class="lbbar"><button data-act="prev" aria-label="前の作品">‹</button><span id="lbCap"></span><button data-act="next" aria-label="次の作品">›</button><button data-act="close" aria-label="閉じる">×</button></div>
+  <div class="lbp" id="lbp">
+    <img id="lbImg" alt="" referrerpolicy="no-referrer">
+    <p id="lbMsg" hidden>画像を表示できません</p>
+    <div class="lbbar"><button data-act="prev" aria-label="前の作品">‹</button><span id="lbCap"></span><button data-act="next" aria-label="次の作品">›</button><button data-act="close" aria-label="閉じる">×</button></div>
+  </div>
 </div>
 <script>
 var LOADED = false;
@@ -101,20 +106,25 @@ setTimeout(function () { if (!LOADED) showErr_('データの読み込みに時�
 </script>
 <script>
 const HERO_FILE_ID = '';
-const IMAGE_FIT = 'contain';
-const RECENT_STEP = 6;
+const RECENT_STEP = 8;
 const ACADEMIC_YEAR = 2026;   // 年度（4月始まり）。0にすると最初の作品の日付から自動で決める
+// 行の高さの目安（px）。スマホ幅ではこの6割になる
+const ROW_H = { recent: 300, year: 260, pair: 340, archive: 190 };
+const GAP = 16;               // 横の間隔（CSSの .jr の gap と同じ値）
 const MON = ['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
 const NUM = ['Zero','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve'];
-document.documentElement.style.setProperty('--fit', IMAGE_FIT);
 const app = document.getElementById('app');
 const lb = document.getElementById('lb'), lbImg = document.getElementById('lbImg'), lbCap = document.getElementById('lbCap');
-const lbMsg = document.getElementById('lbMsg');
-let DATA, ALL = [], BYID = {}, COUNT = {}, CUR = [], LB = 0, shown = RECENT_STEP;
+const lbMsg = document.getElementById('lbMsg'), lbp = document.getElementById('lbp');
+let DATA, ALL = [], BYID = {}, COUNT = {}, CUR = [], LB = 0, shown = RECENT_STEP, JG = {};
 const THUMB = (id, w) => 'https://drive.google.com/thumbnail?sz=w' + w + '&id=' + id;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt = d => d ? d.slice(0,4) + '.' + d.slice(4,6) + '.' + d.slice(6,8) : '';
 const rc = w => w.x ? ' r' + w.x : '';
+// 作品の縦横比（幅÷高さ）。寸法がなければ3:4とみなす
+const ar = w => { const a = (w.w && w.h) ? w.w / w.h : 0.75; return Math.max(0.3, Math.min(3.5, a)); };
+// 表示幅に合ったサムネイルの大きさを選ぶ
+const szFor = px => { const need = px * (window.devicePixelRatio || 1); return need <= 400 ? 400 : need <= 700 ? 700 : need <= 1000 ? 1000 : 1400; };
 function pic(w, size, eager) {
   return '<img' + (eager ? '' : ' loading="lazy"') + ' referrerpolicy="no-referrer" src="' + THUMB(w.id, size) + '" alt="' + esc((w.s || '') + ' ' + fmt(w.d)) + '" onerror="imgErr(this)">';
 }
@@ -137,10 +147,44 @@ function ayStart() {
   if (+min.slice(4,6) < 4) y--;
   return y;
 }
-function fig(w, mode) {
+function fig(w, mode, px) {
   const meta = mode === 'name' ? esc(w.s) + '<small>' + fmt(w.d) + '</small>' : '<small>' + fmt(w.d) + '</small>';
-  return '<button class="fig" data-act="open" data-id="' + w.id + '"><span class="frame' + rc(w) + '">' + pic(w, 700) + '</span><span class="meta">' + meta + '</span></button>';
+  return '<button class="fig" data-act="open" data-id="' + w.id + '"><span class="frame' + rc(w) + '" style="--a:' + ar(w).toFixed(4) + '">' + pic(w, szFor(px || 400)) + '</span><span class="meta">' + meta + '</span></button>';
 }
+// 並べる場所の入れ物を作り、中身はあとで layoutJG が詰める
+function jg(key, ws, mode, h) {
+  JG[key] = { ws: ws, mode: mode, h: h };
+  return '<div class="jg" id="jg-' + key + '"></div>';
+}
+// 行ごとに高さをそろえて横幅いっぱいに詰める
+function layoutJG(key) {
+  const g = JG[key], el = document.getElementById('jg-' + key);
+  if (!g || !el) return;
+  const W = el.clientWidth;
+  if (!W) return;
+  const gap = W < 640 ? 10 : GAP;
+  const H = g.h * (W < 640 ? 0.6 : 1);
+  let html = '', row = [], A = 0;
+  function flush(full) {
+    if (!row.length) return;
+    const n = row.length;
+    let items = row.map(w => '<div class="ji" style="flex-grow:' + ar(w).toFixed(4) + '">' + fig(w, g.mode, H * ar(w)) + '</div>').join('');
+    if (!full) {
+      const F = (W - gap * n) / H - A;
+      if (F > 0) items += '<span class="jf" style="flex-grow:' + F.toFixed(4) + '"></span>';
+    }
+    html += '<div class="jr">' + items + '</div>';
+    row = []; A = 0;
+  }
+  g.ws.forEach(w => {
+    row.push(w);
+    A += ar(w);
+    if ((W - gap * (row.length - 1)) / A <= H) flush(true);
+  });
+  flush(false);
+  el.innerHTML = html;
+}
+function layoutAll() { Object.keys(JG).forEach(layoutJG); setHero(); }
 function chip(code, val, text, cur) {
   return '<button class="chip' + (val === cur ? ' on' : '') + '" data-act="month" data-code="' + code + '" data-month="' + val + '">' + text + '</button>';
 }
@@ -160,16 +204,27 @@ function init(d) {
   renderHome();
 }
 function heroHtml() {
-  if (HERO_FILE_ID) return '<div class="hero one"><div class="cell">' + pic({ id: HERO_FILE_ID, s: '', d: '' }, 1600, true) + '</div></div>';
+  if (HERO_FILE_ID) return '<div class="hero" id="hero" data-a="1.5" data-n="1"><div class="cell" style="flex-grow:1;--a:1.5">' + pic({ id: HERO_FILE_ID, s: '', d: '' }, 1600, true) + '</div></div>';
   const a = ALL[0];
   const b = ALL.find(w => w.s !== a.s);
   const pick = b ? [a, b] : [a];
-  return '<div class="hero ' + (pick.length === 2 ? 'two' : 'one') + '">' + pick.map(w => '<button class="cell' + rc(w) + '" data-act="open" data-id="' + w.id + '">' + pic(w, 1200, true) + '</button>').join('') + '</div>';
+  const A = pick.reduce((s, w) => s + ar(w), 0);
+  return '<div class="hero" id="hero" data-a="' + A.toFixed(4) + '" data-n="' + pick.length + '">' +
+    pick.map(w => '<button class="cell' + rc(w) + '" style="flex-grow:' + ar(w).toFixed(4) + ';--a:' + ar(w).toFixed(4) + '" data-act="open" data-id="' + w.id + '">' + pic(w, 1400, true) + '</button>').join('') +
+    '</div>';
 }
-function yearStrip() {
+// トップの2枚の高さを画面幅に合わせて決め、合計の幅で中央に置く
+function setHero() {
+  const el = document.getElementById('hero');
+  if (!el) return;
+  const H = Math.max(260, Math.min(540, window.innerWidth * 0.46));
+  const n = +el.dataset.n;
+  el.style.maxWidth = Math.round(+el.dataset.a * H + 2 * (n - 1) + 2) + 'px';
+}
+function yearPicks() {
   const asc = ALL.slice().reverse(), n = asc.length;
   const idx = n >= 3 ? [0, Math.floor((n - 1) / 2), n - 1] : asc.map((_, i) => i);
-  return idx.map(i => fig(asc[i], 'name')).join('');
+  return idx.map(i => asc[i]);
 }
 function heatmap() {
   const y = ayStart();
@@ -198,11 +253,13 @@ function studentTiles() {
 }
 function renderRecent() {
   CUR = ALL.slice(0, shown);
-  document.getElementById('rg').innerHTML = CUR.map(w => fig(w, 'name')).join('');
+  JG.recent.ws = CUR;
+  layoutJG('recent');
   document.getElementById('moreBtn').hidden = shown >= ALL.length;
 }
 function renderHome() {
   closeLb();
+  JG = {};
   shown = RECENT_STEP;
   if (!ALL.length) { app.innerHTML = '<div class="in"><p class="note" style="padding-top:48px">準備中です。</p></div>'; LOADED = true; return; }
   const ay = ayStart();
@@ -212,19 +269,21 @@ function renderHome() {
       heroHtml() +
       '<p class="cap0">' + ay + ' — STUDENT DRAWING PROJECT</p></div></div>' +
     '<div class="band"><div class="in">' +
-      '<section class="sec"><h2>Recent Works</h2><p class="sub">最近の作品</p><div class="grid g2" id="rg"></div><button class="more" id="moreBtn" data-act="more">MORE</button></section>' +
+      '<section class="sec"><h2>Recent Works</h2><p class="sub">最近の作品</p>' + jg('recent', ALL.slice(0, shown), 'name', ROW_H.recent) + '<button class="more" id="moreBtn" data-act="more">MORE</button></section>' +
       '<section class="sec"><h2>The Students</h2><p class="sub">学生の制作記録</p><div class="studs">' + studentTiles() + '</div></section>' +
-      '<section class="sec"><h2>A Year of Drawing</h2><p class="sub">毎日の積み重ねを、年間の記録として。</p><div class="grid g3">' + yearStrip() + '</div><div style="margin-top:48px">' + heatmap() + '</div></section>' +
+      '<section class="sec"><h2>A Year of Drawing</h2><p class="sub">毎日の積み重ねを、年間の記録として。</p>' + jg('year', yearPicks(), 'name', ROW_H.year) + '<div style="margin-top:48px">' + heatmap() + '</div></section>' +
     '</div></div>' + foot();
+  layoutAll();
   renderRecent();
   window.scrollTo(0, 0);
   LOADED = true;
 }
-function grp(title, ym, arr) {
-  return '<div><h2>' + title + '</h2><p class="sub">' + MON[+ym.slice(4) - 1] + ' ' + ym.slice(0,4) + '</p><div class="grid g2">' + arr.map(w => fig(w, 'date')).join('') + '</div></div>';
+function grp(key, title, ym, arr) {
+  return '<div><h2>' + title + '</h2><p class="sub">' + MON[+ym.slice(4) - 1] + ' ' + ym.slice(0,4) + '</p>' + jg(key, arr, 'date', ROW_H.pair) + '</div>';
 }
 function renderStudent(code, month) {
   closeLb();
+  JG = {};
   const s = DATA.students.find(x => x.code === code);
   const ws = s.works;
   const ay = ayStart();
@@ -245,14 +304,15 @@ function renderStudent(code, month) {
   app.innerHTML =
     '<div class="band e"><div class="in">' + bar(ay) +
       '<div class="ttl"><div class="crumb"><button data-act="home">CROQUIS ARCHIVE</button> / ' + esc(s.label.toUpperCase()) + '</div><h1>' + esc(s.label) + '</h1><p class="en">' + first.d.slice(0,4) + ' — DAILY DRAWING</p><p class="en">' + ws.length + ' WORKS / ' + days + ' DAYS</p></div>' +
-      '<button class="big' + rc(last) + '" data-act="open" data-id="' + last.id + '">' + pic(last, 1400, true) + '</button>' +
+      '<button class="big' + rc(last) + '" style="--a:' + ar(last).toFixed(4) + '" data-act="open" data-id="' + last.id + '">' + pic(last, 1400, true) + '</button>' +
       '<p class="cap0">毎日の観察と描画の記録</p></div></div>' +
     '<div class="band"><div class="in">' +
-      '<section class="sec">' + grp('The Beginning', fym, begin) + (later.length ? '<hr class="hr">' + grp(laterTitle, lym, later) : '') + '</section>' +
+      '<section class="sec">' + grp('begin', 'The Beginning', fym, begin) + (later.length ? '<hr class="hr">' + grp('later', laterTitle, lym, later) : '') + '</section>' +
       '<section class="sec"><h2>Archive</h2><p class="sub">制作の記録</p>' +
         '<div class="chips">' + chip(code,'ALL','ALL',month) + yms.map(ym => chip(code, ym, ym.slice(0,4) + '.' + ym.slice(4), month)).join('') + '</div>' +
-        '<div class="grid g4">' + list.map(w => fig(w, 'date')).join('') + '</div></section>' +
+        jg('arch', list, 'date', ROW_H.archive) + '</section>' +
     '</div></div>' + foot();
+  layoutAll();
   window.scrollTo(0, 0);
 }
 function showLb() {
@@ -268,11 +328,13 @@ function showLb() {
 function openLb(id) {
   let i = CUR.findIndex(w => w.id === id);
   if (i < 0) { if (!BYID[id]) return; CUR = [BYID[id]]; i = 0; }
-  LB = i; showLb();
+  LB = i;
+  showLb();
 }
 function closeLb() { lb.hidden = true; lbImg.removeAttribute('src'); }
 function step(n) { LB = (LB + n + CUR.length) % CUR.length; showLb(); }
 document.addEventListener('click', e => {
+  if (!lb.hidden && (e.target === lb || e.target === lbp)) { closeLb(); return; }
   const t = e.target.closest('[data-act]');
   if (!t) return;
   const a = t.dataset.act;
@@ -290,6 +352,14 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape') closeLb();
   if (e.key === 'ArrowLeft') step(-1);
   if (e.key === 'ArrowRight') step(1);
+});
+// 画面幅が変わったら並べ直す
+let lastW = window.innerWidth, resizeT = null;
+window.addEventListener('resize', () => {
+  if (window.innerWidth === lastW) return;
+  lastW = window.innerWidth;
+  clearTimeout(resizeT);
+  resizeT = setTimeout(layoutAll, 200);
 });
 fetch('./gallery-index.json?t=' + Date.now(), { cache: 'no-store' })
   .then(function (res) {
