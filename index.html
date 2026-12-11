@@ -22,12 +22,22 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .ttl .en{margin:10px 0 0;font-size:13px;color:var(--grey);letter-spacing:.05em}
 .ttl .tag{margin:6px 0 0;font-size:17px}
 .crumb{font-size:13px;letter-spacing:.06em;color:var(--grey);margin-bottom:14px}
+/* 開いた直後：タイトルが順に浮かび上がる */
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.ttl>*{animation:rise 1s cubic-bezier(.2,.7,.2,1) both}
+.ttl>*:nth-child(2){animation-delay:.15s}
+.ttl>*:nth-child(3){animation-delay:.3s}
+.ttl>*:nth-child(4){animation-delay:.45s}
+/* スクロールで現れる */
+.rv{opacity:0;transform:translateY(18px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
+.rv.on{opacity:1;transform:none}
 /* 大きな作品（トップは2枚、学生ページは最初と最新）：高さをそろえて中央に */
 #heroBox{transition:opacity .35s ease}
 .hero{display:flex;align-items:flex-start;gap:2px;margin:0 auto;border-radius:18px;overflow:hidden;border:1px solid rgba(0,0,0,.06);background:#fff}
 .hero .cell{display:block;flex-basis:0;flex-shrink:1;min-width:0;aspect-ratio:var(--a);position:relative;container-type:size;overflow:hidden;transition:opacity .2s}
 .hero .cell.busy{opacity:.55}
-.hero img{width:100%;height:100%;object-fit:cover;display:block;background:#fff}
+.hero img{width:100%;height:100%;object-fit:cover;display:block;background:#fff;opacity:0;transition:opacity .8s ease}
+.hero img.ld{opacity:1}
 .hcap,.pcap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 20px;width:100%;max-width:var(--hw,100%);margin:14px auto 0;font-size:13px;color:var(--grey);letter-spacing:.04em}
 .hcap button{font-size:13px;letter-spacing:.04em;color:var(--grey);text-decoration:underline;text-underline-offset:3px}
 .hcap .hint{letter-spacing:.12em}
@@ -43,6 +53,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .fctl button{min-height:44px;min-width:88px;border:1px solid var(--rule);background:#fff;font-size:13px;letter-spacing:.12em;text-align:center}
 .fctl input[type=range]{flex:1;min-width:0;accent-color:var(--ink)}
 .fcap{font-size:13px;color:var(--grey);letter-spacing:.04em;min-width:9em;text-align:right}
+.fwho{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 20px;margin:16px auto 0;max-width:640px;font-size:13px;color:var(--grey);letter-spacing:.04em}
+.fwho button{font-size:13px;letter-spacing:.04em;color:var(--grey);text-decoration:underline;text-underline-offset:3px}
 /* 補正表の追加回転 */
 .r90 img,.r270 img{position:absolute;top:50%;left:50%;width:100cqh;height:100cqw}
 .r90 img{transform:translate(-50%,-50%) rotate(90deg)}
@@ -55,8 +67,10 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .jf{flex-basis:0}
 .fig{display:block;width:100%}
 .frame{display:block;width:100%;aspect-ratio:var(--a,.75);border-radius:10px;overflow:hidden;background:#F4F2EC;border:1px solid rgba(0,0,0,.06);position:relative;container-type:size}
-.frame img{width:100%;height:100%;object-fit:cover;display:block}
+.frame img{width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .7s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
+.frame img.ld{opacity:1}
 .r90 img,.r270 img{width:100cqh;height:100cqw}
+@media(hover:hover){.fig:hover .frame:not(.r90):not(.r180):not(.r270) img{transform:scale(1.04)}}
 /* 読み込めないとき */
 .broken img{visibility:hidden}
 .broken::after{content:'画像を表示できません';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;letter-spacing:.06em;color:var(--grey);background:#F4F2EC}
@@ -66,6 +80,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .more[hidden]{display:none}
 .studs{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 .stu{display:block;width:100%;background:var(--tile);border-radius:6px;padding:18px 20px 16px}
+.stu.rv{transition:opacity .9s ease,transform .9s cubic-bezier(.2,.7,.2,1),background .3s}
 .stu:hover{background:#E6E2D7}
 .stu .n{display:block;font-size:30px;font-weight:300;line-height:1.3}
 .stu .c{display:block;margin-top:2px;font-size:13px;color:var(--grey);letter-spacing:.08em}
@@ -95,6 +110,12 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #lb .lbbar{display:flex;gap:16px;align-items:center;font-size:13px;color:var(--grey)}
 #lb button{min-height:44px;min-width:44px;padding:0 14px;border:1px solid var(--rule);background:#fff;text-align:center}
 @media(max-width:700px){.studs{grid-template-columns:repeat(2,1fr)}.hm-row>span{width:44px;font-size:10px}.jr{gap:10px;margin-bottom:20px}.meta{font-size:13px}.meta small{font-size:11px}.fctl{gap:10px}.fctl button{min-width:72px}.fcap{min-width:7em;font-size:12px}}
+/* OSで「動きを減らす」設定の人には動きを止める */
+@media(prefers-reduced-motion:reduce){
+.ttl>*{animation:none}
+.rv{opacity:1;transform:none;transition:none}
+.hero img,.frame img{opacity:1;transition:none}
+}
 </style>
 </head>
 <body>
@@ -124,16 +145,18 @@ const MOBILE_SCALE = 0.7;     // スマホ幅（640px未満）で、さらにか
 // ▼ パラパラ漫画の調整 ▼
 const FLIP_MS = 220;          // 1コマの長さ（ミリ秒）。小さいほど速い
 const FLIP_ONE_PER_DAY = false; // true にすると、1日につき最後の1枚だけを使う
+const FLIP_MIN = 20;          // トップのパラパラ漫画に選ばれる学生の最低作品数
 // ▲ ここまで ▲
 const ROW_H = { recent: 300, year: 260, pair: 340, archive: 190 };
 const GAP = 16;               // 横の間隔（CSSの .jr の gap と同じ値）
 const MON = ['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
 const NUM = ['Zero','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve'];
+const REDUCE = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const app = document.getElementById('app');
 const lb = document.getElementById('lb'), lbImg = document.getElementById('lbImg'), lbCap = document.getElementById('lbCap');
 const lbMsg = document.getElementById('lbMsg'), lbp = document.getElementById('lbp');
 let DATA, ALL = [], BYID = {}, COUNT = {}, CUR = [], LB = 0, shown = RECENT_STEP, JG = {}, HEROP = [], MULTI = false;
-let FL = { ws: [], i: 0, timer: null, ok: {} };
+let FL = { ws: [], i: 0, timer: null, ok: {}, want: false, vis: true }, FLIO = null, RVIO = null;
 const THUMB = (id, w) => 'https://drive.google.com/thumbnail?sz=w' + w + '&id=' + id;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt = d => d ? d.slice(0,4) + '.' + d.slice(4,6) + '.' + d.slice(6,8) : '';
@@ -144,7 +167,7 @@ const ar = w => { const a = (w.w && w.h) ? w.w / w.h : 0.75; return Math.max(0.3
 // 表示幅に合ったサムネイルの大きさを選ぶ
 const szFor = px => { const need = px * (window.devicePixelRatio || 1); return need <= 400 ? 400 : need <= 700 ? 700 : need <= 1000 ? 1000 : 1400; };
 function pic(w, size, eager) {
-  return '<img' + (eager ? '' : ' loading="lazy"') + ' referrerpolicy="no-referrer" src="' + THUMB(w.id, size) + '" alt="' + esc((w.s || '') + ' ' + fmt(w.d)) + '" onerror="imgErr(this)">';
+  return '<img' + (eager ? '' : ' loading="lazy"') + ' referrerpolicy="no-referrer" src="' + THUMB(w.id, size) + '" alt="' + esc((w.s || '') + ' ' + fmt(w.d)) + '" onload="this.classList.add(\'ld\')" onerror="imgErr(this)">';
 }
 // 1回だけ1.5秒後に取り直し、それでも失敗したら枠に「画像を表示できません」
 function imgErr(el) {
@@ -157,6 +180,17 @@ function imgErr(el) {
   if (box) box.classList.add('broken');
 }
 lbImg.onerror = function () { lbImg.hidden = true; lbMsg.hidden = false; };
+// スクロールで現れる動き
+function revealInit() {
+  const els = document.querySelectorAll('.rv:not(.on)');
+  if (REDUCE || !('IntersectionObserver' in window)) { els.forEach(e => e.classList.add('on')); return; }
+  if (!RVIO) {
+    RVIO = new IntersectionObserver(es => es.forEach(en => {
+      if (en.isIntersecting) { en.target.classList.add('on'); RVIO.unobserve(en.target); }
+    }), { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
+  }
+  els.forEach(e => RVIO.observe(e));
+}
 function ayStart() {
   if (ACADEMIC_YEAR) return ACADEMIC_YEAR;
   if (!ALL.length) return new Date().getFullYear();
@@ -171,7 +205,7 @@ function fig(w, mode, px) {
 }
 // 並べる場所の入れ物を作り、中身はあとで layoutJG が詰める
 function jg(key, ws, mode, h) {
-  JG[key] = { ws: ws, mode: mode, h: h };
+  JG[key] = { ws: ws, mode: mode, h: h, done: false };
   return '<div class="jg" id="jg-' + key + '"></div>';
 }
 // 行ごとに高さをそろえて横幅いっぱいに詰める
@@ -182,6 +216,7 @@ function layoutJG(key) {
   if (!W) return;
   const gap = W < 640 ? 10 : GAP;
   const H = g.h * ROW_SCALE * (W < 640 ? MOBILE_SCALE : 1);
+  const cls = g.done ? 'jr' : 'jr rv';
   let html = '', row = [], A = 0;
   function flush(full) {
     if (!row.length) return;
@@ -191,7 +226,7 @@ function layoutJG(key) {
       const F = (W - gap * n) / H - A;
       if (F > 0) items += '<span class="jf" style="flex-grow:' + F.toFixed(4) + '"></span>';
     }
-    html += '<div class="jr">' + items + '</div>';
+    html += '<div class="' + cls + '">' + items + '</div>';
     row = []; A = 0;
   }
   g.ws.forEach(w => {
@@ -201,6 +236,7 @@ function layoutJG(key) {
   });
   flush(false);
   el.innerHTML = html;
+  g.done = true;
 }
 function layoutAll() { Object.keys(JG).forEach(layoutJG); setHero(); }
 function chip(code, val, text, cur) {
@@ -300,60 +336,51 @@ function heatmap() {
       const style = c ? ' style="background:rgba(34,33,32,' + (0.18 + 0.82 * (c / max)).toFixed(2) + ')"' : '';
       cells += '<i title="' + yy + '.' + mm + '.' + day + ' : ' + c + '点"' + style + '></i>';
     }
-    rows += '<div class="hm-row"><span>' + yy + '.' + String(mm).padStart(2,'0') + '</span><div class="hm">' + cells + '</div></div>';
+    rows += '<div class="hm-row rv" style="transition-delay:' + (k * 50) + 'ms"><span>' + yy + '.' + String(mm).padStart(2,'0') + '</span><div class="hm">' + cells + '</div></div>';
   }
-  return rows + '<p class="note">1日に提出された作品の数。濃いほど多い。</p>';
+  return rows + '<p class="note rv">1日に提出された作品の数。濃いほど多い。</p>';
 }
 function studentTiles() {
-  return DATA.students.map(s => {
+  return DATA.students.map((s, i) => {
     const big = /^Student \d+$/.test(s.label) ? s.label.slice(8) : s.label;
-    return '<button class="stu" data-act="student" data-code="' + s.code + '"><span class="n">' + esc(big) + '</span><span class="c">STUDENT · ' + s.works.length + ' WORKS</span></button>';
+    return '<button class="stu rv" style="transition-delay:' + ((i % 3) * 90) + 'ms" data-act="student" data-code="' + s.code + '"><span class="n">' + esc(big) + '</span><span class="c">STUDENT · ' + s.works.length + ' WORKS</span></button>';
   }).join('');
 }
-function renderRecent() {
+function syncRecent() {
   CUR = ALL.slice(0, shown);
-  JG.recent.ws = CUR;
-  layoutJG('recent');
   document.getElementById('moreBtn').hidden = shown >= ALL.length;
 }
-function renderHome() {
-  closeLb();
-  flipStop();
-  JG = {};
-  shown = RECENT_STEP;
-  if (!ALL.length) { app.innerHTML = '<div class="in"><p class="note" style="padding-top:48px">準備中です。</p></div>'; LOADED = true; return; }
-  const ay = ayStart();
-  pickHero();
-  app.innerHTML =
-    '<div class="band e"><div class="in">' + bar(ay) +
-      '<div class="ttl"><h1>CROQUIS</h1><p class="jp">毎日なにかを見て、なにかを描こう。</p><p class="en">DAILY DRAWING ARCHIVE</p><p class="tag">他人のつくったものをよく見よう。</p></div>' +
-      '<div id="heroBox">' + heroRow(HEROP, 'shuffle') + '</div>' +
-      '<div class="hcap" id="hcap">' + heroCapHtml() + '</div>' +
-      '<p class="cap0">' + ay + ' — STUDENT DRAWING PROJECT</p></div></div>' +
-    '<div class="band"><div class="in">' +
-      '<section class="sec"><h2>Recent Works</h2><p class="sub">最近の作品</p>' + jg('recent', ALL.slice(0, shown), 'name', ROW_H.recent) + '<button class="more" id="moreBtn" data-act="more">MORE</button></section>' +
-      '<section class="sec"><h2>The Students</h2><p class="sub">学生の制作記録</p><div class="studs">' + studentTiles() + '</div></section>' +
-      '<section class="sec"><h2>A Year of Drawing</h2><p class="sub">毎日の積み重ねを、年間の記録として。</p>' + jg('year', yearPicks(), 'name', ROW_H.year) + '<div style="margin-top:48px">' + heatmap() + '</div></section>' +
-    '</div></div>' + foot();
-  layoutAll();
-  renderRecent();
-  window.scrollTo(0, 0);
-  LOADED = true;
-}
-function grp(key, title, ym, arr) {
-  return '<div><h2>' + title + '</h2><p class="sub">' + MON[+ym.slice(4) - 1] + ' ' + ym.slice(0,4) + '</p>' + jg(key, arr, 'date', ROW_H.pair) + '</div>';
+function renderRecent() {
+  JG.recent.ws = ALL.slice(0, shown);
+  layoutJG('recent');
+  syncRecent();
 }
 // ---- パラパラ漫画 ----
 function flipUrl(w) { return THUMB(w.id, 1000); }
+function flipEligible() { return DATA.students.filter(s => s.works.length >= FLIP_MIN); }
+function pickFlipStudent(ex) {
+  const el = flipEligible();
+  if (!el.length) return null;
+  const pool = el.length > 1 ? el.filter(s => s.code !== ex) : el;
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+function flipWorksOf(s) {
+  if (!FLIP_ONE_PER_DAY) return s.works;
+  const by = {};
+  s.works.forEach(w => { by[w.d] = w; });
+  return Object.keys(by).sort().map(k => by[k]);
+}
+function flipNew(fw) { FL = { ws: fw, i: 0, timer: null, ok: {}, want: false, vis: true }; }
 // 先読み。ok の値：なし=未要求 / false=読み込み中 / true=読み込み済み / 'err'=失敗
 function flipPre(i) {
   const w = FL.ws[i];
   if (!w || FL.ok[w.id] !== undefined) return;
   FL.ok[w.id] = false;
+  const ok = FL.ok;
   const im = new Image();
   im.referrerPolicy = 'no-referrer';
-  im.onload = function () { FL.ok[w.id] = true; };
-  im.onerror = function () { FL.ok[w.id] = 'err'; };
+  im.onload = function () { ok[w.id] = true; };
+  im.onerror = function () { ok[w.id] = 'err'; };
   im.src = flipUrl(w);
 }
 function flipShow(j) {
@@ -378,28 +405,107 @@ function flipTick() {
   }
   for (let k = 1; k <= 4; k++) flipPre((FL.i + k) % n);
 }
-function flipToggle() {
-  if (FL.timer) { flipStop(); return; }
+function flipRun() {
+  if (FL.timer || FL.ws.length < 2) return;
   const n = FL.ws.length;
-  if (n < 2) return;
   for (let k = 0; k < 5; k++) flipPre((FL.i + k) % n);
   FL.timer = setInterval(flipTick, FLIP_MS);
   const b = document.getElementById('fplay');
   if (b) b.textContent = 'PAUSE';
 }
-function flipStop() {
+function flipHalt() {
   if (FL.timer) { clearInterval(FL.timer); FL.timer = null; }
   const b = document.getElementById('fplay');
   if (b) b.textContent = 'PLAY';
 }
-function flipSection() {
-  const fw = FL.ws;
-  if (fw.length < 2) return '';
+function flipToggle() {
+  if (FL.timer) { FL.want = false; flipHalt(); }
+  else { FL.want = true; flipRun(); }
+}
+function flipStop() {
+  FL.want = false;
+  flipHalt();
+  if (FLIO) { FLIO.disconnect(); FLIO = null; }
+}
+// 画面に見えている間だけ再生する
+function flipWatch() {
+  if (FLIO) { FLIO.disconnect(); FLIO = null; }
+  const st = document.getElementById('fstage');
+  if (!st || !('IntersectionObserver' in window)) return;
+  FLIO = new IntersectionObserver(es => {
+    es.forEach(en => {
+      FL.vis = en.isIntersecting;
+      if (en.isIntersecting) { if (FL.want && !FL.timer) flipRun(); }
+      else flipHalt();
+    });
+  }, { threshold: 0.2 });
+  FLIO.observe(st);
+}
+// 表示した直後の準備。auto が true なら、画面に入ったら自動で再生する
+function flipBegin(auto) {
+  if (FL.ws.length < 2) return;
+  flipShow(0);
+  FL.want = !!auto;
+  flipWatch();
+  if (auto && !FLIO) flipRun();
+}
+function flipStageHtml(fw) {
   const as = fw.map(ar).sort((a, b) => a - b);
   const fa = as[Math.floor(as.length / 2)];
-  return '<section class="sec"><h2>Flipbook</h2><p class="sub">描いた順に、パラパラと。</p>' +
-    '<div class="fstage" id="fstage" style="--a:' + fa.toFixed(4) + '"><img id="fimg" alt="" referrerpolicy="no-referrer"></div>' +
-    '<div class="fctl"><button id="fplay" data-act="fplay">PLAY</button><input type="range" id="frange" min="0" max="' + (fw.length - 1) + '" value="0" aria-label="コマ送り"><span class="fcap" id="fcap"></span></div></section>';
+  return '<div class="rv"><div class="fstage" id="fstage" style="--a:' + fa.toFixed(4) + '"><img id="fimg" alt="" referrerpolicy="no-referrer"></div>' +
+    '<div class="fctl"><button id="fplay" data-act="fplay">PLAY</button><input type="range" id="frange" min="0" max="' + (fw.length - 1) + '" value="0" aria-label="コマ送り"><span class="fcap" id="fcap"></span></div></div>';
+}
+function flipHomeInner(s, fw) {
+  const ws = s.works, first = ws[0], last = ws[ws.length - 1];
+  return '<h2 class="rv">Day by Day</h2><p class="sub rv">ひとりの学生の、描いた順の記録。</p>' + flipStageHtml(fw) +
+    '<div class="fwho"><button data-act="student" data-code="' + s.code + '">' + esc(s.label) + '　' + ws.length + ' WORKS　' + fmt(first.d) + ' — ' + fmt(last.d) + '　→</button><button data-act="fnext" data-code="' + s.code + '">ANOTHER</button></div>';
+}
+function flipNext(code) {
+  const s = pickFlipStudent(code), sec = document.getElementById('flipHome');
+  if (!s || !sec) return;
+  flipHalt();
+  const fw = flipWorksOf(s);
+  flipNew(fw);
+  sec.innerHTML = flipHomeInner(s, fw);
+  revealInit();
+  flipBegin(!REDUCE);
+}
+function renderHome() {
+  closeLb();
+  flipStop();
+  JG = {};
+  shown = RECENT_STEP;
+  if (!ALL.length) { app.innerHTML = '<div class="in"><p class="note" style="padding-top:48px">準備中です。</p></div>'; LOADED = true; return; }
+  const ay = ayStart();
+  pickHero();
+  const fs = pickFlipStudent();
+  let flipHtml = '';
+  if (fs) {
+    const fw = flipWorksOf(fs);
+    flipNew(fw);
+    flipHtml = '<section class="sec" id="flipHome">' + flipHomeInner(fs, fw) + '</section>';
+  }
+  app.innerHTML =
+    '<div class="band e"><div class="in">' + bar(ay) +
+      '<div class="ttl"><h1>CROQUIS</h1><p class="jp">毎日なにかを見て、なにかを描こう。</p><p class="en">DAILY DRAWING ARCHIVE</p><p class="tag">他人のつくったものをよく見よう。</p></div>' +
+      '<div id="heroBox">' + heroRow(HEROP, 'shuffle') + '</div>' +
+      '<div class="hcap" id="hcap">' + heroCapHtml() + '</div>' +
+      '<p class="cap0">' + ay + ' — STUDENT DRAWING PROJECT</p></div></div>' +
+    '<div class="band"><div class="in">' +
+      flipHtml +
+      '<section class="sec"><h2 class="rv">Recent Works</h2><p class="sub rv">最近の作品</p>' + jg('recent', ALL.slice(0, shown), 'name', ROW_H.recent) + '<button class="more" id="moreBtn" data-act="more">MORE</button></section>' +
+      '<section class="sec"><h2 class="rv">The Students</h2><p class="sub rv">学生の制作記録</p><div class="studs">' + studentTiles() + '</div></section>' +
+      '<section class="sec"><h2 class="rv">A Year of Drawing</h2><p class="sub rv">毎日の積み重ねを、年間の記録として。</p>' + jg('year', yearPicks(), 'name', ROW_H.year) + '<div style="margin-top:48px">' + heatmap() + '</div></section>' +
+    '</div></div>' + foot();
+  layoutAll();
+  syncRecent();
+  revealInit();
+  if (fs) flipBegin(!REDUCE);
+  window.scrollTo(0, 0);
+  LOADED = true;
+}
+function grp(key, title, ym, arr) {
+  return '<div><h2 class="rv">' + title + '</h2><p class="sub rv">' + MON[+ym.slice(4) - 1] + ' ' + ym.slice(0,4) + '</p>' + jg(key, arr, 'date', ROW_H.pair) + '</div>';
 }
 function renderStudent(code, month) {
   closeLb();
@@ -409,7 +515,7 @@ function renderStudent(code, month) {
   const ws = s.works;
   const ay = ayStart();
   if (!ws.length) {
-    FL = { ws: [], i: 0, timer: null, ok: {} };
+    flipNew([]);
     app.innerHTML = '<div class="band e"><div class="in">' + bar(ay) + '<div class="ttl"><div class="crumb"><button data-act="home">CROQUIS ARCHIVE</button> / ' + esc(s.label.toUpperCase()) + '</div><h1>' + esc(s.label) + '</h1><p class="en">まだ作品がありません。</p></div></div></div>' + foot();
     return;
   }
@@ -424,31 +530,30 @@ function renderStudent(code, month) {
   const list = month === 'ALL' ? ws : ws.filter(w => w.d.slice(0,6) === month);
   CUR = list;
   const yms = Array.from(new Set(ws.map(w => w.d.slice(0,6))));
-  let fws = ws;
-  if (FLIP_ONE_PER_DAY) {
-    const byDay = {};
-    ws.forEach(w => { byDay[w.d] = w; });
-    fws = Object.keys(byDay).sort().map(k => byDay[k]);
-  }
-  FL = { ws: fws, i: 0, timer: null, ok: {} };
+  const fws = flipWorksOf(s);
+  flipNew(fws);
   const pair = first.id !== last.id ? [first, last] : [last];
   const pcap = pair.length === 2
     ? 'FIRST ' + fmt(first.d) + ' / LATEST ' + fmt(last.d) + ' · ' + span + ' DAYS'
     : 'LATEST ' + fmt(last.d);
+  const flipHtml = fws.length >= 2
+    ? '<section class="sec"><h2 class="rv">Flipbook</h2><p class="sub rv">描いた順に、パラパラと。</p>' + flipStageHtml(fws) + '</section>'
+    : '';
   app.innerHTML =
     '<div class="band e"><div class="in">' + bar(ay) +
       '<div class="ttl"><div class="crumb"><button data-act="home">CROQUIS ARCHIVE</button> / ' + esc(s.label.toUpperCase()) + '</div><h1>' + esc(s.label) + '</h1><p class="en">' + first.d.slice(0,4) + ' — DAILY DRAWING</p><p class="en">' + ws.length + ' WORKS / ' + days + ' DAYS</p></div>' +
       heroRow(pair, 'open') +
       '<p class="pcap">' + pcap + '</p></div></div>' +
     '<div class="band"><div class="in">' +
-      flipSection() +
+      flipHtml +
       '<section class="sec">' + grp('begin', 'The Beginning', fym, begin) + (later.length ? '<hr class="hr">' + grp('later', laterTitle, lym, later) : '') + '</section>' +
-      '<section class="sec"><h2>Archive</h2><p class="sub">制作の記録</p>' +
+      '<section class="sec"><h2 class="rv">Archive</h2><p class="sub rv">制作の記録</p>' +
         '<div class="chips">' + chip(code,'ALL','ALL',month) + yms.map(ym => chip(code, ym, ym.slice(0,4) + '.' + ym.slice(4), month)).join('') + '</div>' +
         jg('arch', list, 'date', ROW_H.archive) + '</section>' +
     '</div></div>' + foot();
   layoutAll();
-  if (fws.length > 1) flipShow(0);
+  revealInit();
+  if (fws.length > 1) flipBegin(false);
   window.scrollTo(0, 0);
 }
 function showLb() {
@@ -481,6 +586,7 @@ document.addEventListener('click', e => {
   else if (a === 'open') openLb(t.dataset.id);
   else if (a === 'shuffle') shuffleHero(+t.dataset.i);
   else if (a === 'fplay') flipToggle();
+  else if (a === 'fnext') flipNext(t.dataset.code);
   else if (a === 'prev') step(-1);
   else if (a === 'next') step(1);
   else if (a === 'close') closeLb();
@@ -498,8 +604,11 @@ document.addEventListener('keydown', e => {
   if (e.key === 'ArrowLeft') step(-1);
   if (e.key === 'ArrowRight') step(1);
 });
-// 別のタブに移ったらパラパラ漫画を止める
-document.addEventListener('visibilitychange', () => { if (document.hidden) flipStop(); });
+// 別のタブに移ったらパラパラ漫画を止め、戻ったら（再生中だったなら）続ける
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) flipHalt();
+  else if (FL.want && FL.vis !== false) flipRun();
+});
 // 画面幅が変わったら並べ直す
 let lastW = window.innerWidth, resizeT = null;
 window.addEventListener('resize', () => {
