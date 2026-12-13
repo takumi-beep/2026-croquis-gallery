@@ -24,6 +24,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .crumb{font-size:13px;letter-spacing:.06em;color:var(--grey);margin-bottom:14px}
 /* 開いた直後：タイトルが順に浮かび上がる */
 @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
 .ttl>*{animation:rise 1s cubic-bezier(.2,.7,.2,1) both}
 .ttl>*:nth-child(2){animation-delay:.15s}
 .ttl>*:nth-child(3){animation-delay:.3s}
@@ -38,11 +39,13 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .hero .cell.busy{opacity:.55}
 .hero img{width:100%;height:100%;object-fit:cover;display:block;background:#fff;opacity:0;transition:opacity .8s ease}
 .hero img.ld{opacity:1}
-.hcap,.pcap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 20px;width:100%;max-width:var(--hw,100%);margin:14px auto 0;font-size:13px;color:var(--grey);letter-spacing:.04em}
-.hcap button{font-size:13px;letter-spacing:.04em;color:var(--grey);text-decoration:underline;text-underline-offset:3px}
-.hcap .hint{letter-spacing:.12em}
-.pcap{padding-bottom:44px;letter-spacing:.06em}
-.cap0{margin:6px 0 0;padding-bottom:44px;font-size:13px;color:var(--grey);letter-spacing:.04em}
+/* トップの2枚の下の名前：それぞれの絵の左端にそろえる */
+.hcap{display:flex;gap:2px;max-width:var(--hw,100%);margin:14px auto 0;padding:0 1px;font-size:13px;color:var(--grey);letter-spacing:.04em}
+.hcap button{flex-basis:0;flex-shrink:1;min-width:0;font-size:13px;letter-spacing:.04em;color:var(--grey);text-align:left;padding-left:2px}
+.hcap button span{text-decoration:underline;text-underline-offset:3px}
+.pcap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 20px;width:100%;max-width:var(--hw,100%);margin:14px auto 0;padding-bottom:44px;font-size:13px;color:var(--grey);letter-spacing:.06em}
+.cap0{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 20px;max-width:var(--hw,100%);margin:8px auto 0;padding-bottom:44px;font-size:13px;color:var(--grey);letter-spacing:.04em}
+.cap0 .hint{letter-spacing:.12em}
 .sec{padding:56px 0 28px}
 .sec h2{margin:0;font-weight:400;font-size:clamp(24px,3vw,30px)}
 .sec .sub{margin:4px 0 28px;font-size:15px;color:var(--grey)}
@@ -70,7 +73,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .frame img{width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .7s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
 .frame img.ld{opacity:1}
 .r90 img,.r270 img{width:100cqh;height:100cqw}
-@media(hover:hover){.fig:hover .frame:not(.r90):not(.r180):not(.r270) img{transform:scale(1.04)}}
+@media(hover:hover){html:not(.reduce) .fig:hover .frame:not(.r90):not(.r180):not(.r270) img{transform:scale(1.04)}}
 /* 読み込めないとき */
 .broken img{visibility:hidden}
 .broken::after{content:'画像を表示できません';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;letter-spacing:.06em;color:var(--grey);background:#F4F2EC}
@@ -109,13 +112,12 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #lbMsg[hidden]{display:none}
 #lb .lbbar{display:flex;gap:16px;align-items:center;font-size:13px;color:var(--grey)}
 #lb button{min-height:44px;min-width:44px;padding:0 14px;border:1px solid var(--rule);background:#fff;text-align:center}
-@media(max-width:700px){.studs{grid-template-columns:repeat(2,1fr)}.hm-row>span{width:44px;font-size:10px}.jr{gap:10px;margin-bottom:20px}.meta{font-size:13px}.meta small{font-size:11px}.fctl{gap:10px}.fctl button{min-width:72px}.fcap{min-width:7em;font-size:12px}}
-/* OSで「動きを減らす」設定の人には動きを止める */
-@media(prefers-reduced-motion:reduce){
-.ttl>*{animation:none}
-.rv{opacity:1;transform:none;transition:none}
-.hero img,.frame img{opacity:1;transition:none}
-}
+@media(max-width:700px){.studs{grid-template-columns:repeat(2,1fr)}.hm-row>span{width:44px;font-size:10px}.jr{gap:10px;margin-bottom:20px}.meta{font-size:13px}.meta small{font-size:11px}.fctl{gap:10px}.fctl button{min-width:72px}.fcap{min-width:7em;font-size:12px}.hcap,.hcap button{font-size:12px}}
+/* 「動きを減らす」設定の人：移動や拡大は止め、じわっと現れる動きだけ残す */
+.reduce .ttl>*{animation-name:fade}
+.reduce .rv{transform:none;transition:opacity .9s ease}
+.reduce .stu.rv{transition:opacity .9s ease,background .3s}
+.reduce .frame img{transition:opacity .7s ease}
 </style>
 </head>
 <body>
@@ -151,7 +153,10 @@ const ROW_H = { recent: 300, year: 260, pair: 340, archive: 190 };
 const GAP = 16;               // 横の間隔（CSSの .jr の gap と同じ値）
 const MON = ['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
 const NUM = ['Zero','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve'];
-const REDUCE = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+// OSの「動きを減らす」設定。アドレスの末尾に ?motion=1 を付けると、この設定を無視して動きを出す（確認用）
+const FORCE_MOTION = /[?&]motion=1(&|$)/.test(location.search);
+const REDUCE = !FORCE_MOTION && !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+if (REDUCE) document.documentElement.classList.add('reduce');
 const app = document.getElementById('app');
 const lb = document.getElementById('lb'), lbImg = document.getElementById('lbImg'), lbCap = document.getElementById('lbCap');
 const lbMsg = document.getElementById('lbMsg'), lbp = document.getElementById('lbp');
@@ -183,7 +188,7 @@ lbImg.onerror = function () { lbImg.hidden = true; lbMsg.hidden = false; };
 // スクロールで現れる動き
 function revealInit() {
   const els = document.querySelectorAll('.rv:not(.on)');
-  if (REDUCE || !('IntersectionObserver' in window)) { els.forEach(e => e.classList.add('on')); return; }
+  if (!('IntersectionObserver' in window)) { els.forEach(e => e.classList.add('on')); return; }
   if (!RVIO) {
     RVIO = new IntersectionObserver(es => es.forEach(en => {
       if (en.isIntersecting) { en.target.classList.add('on'); RVIO.unobserve(en.target); }
@@ -279,8 +284,9 @@ function pickHero() {
   const b = ALL.find(w => w.s !== a.s);
   HEROP = b ? [a, b] : [a];
 }
+// 名前の行は、絵と同じ幅の比率で分け、それぞれの絵の左端にそろえる
 function heroCapHtml() {
-  return HEROP.map(w => '<button data-act="open" data-id="' + w.id + '">' + esc(w.s) + '　' + fmt(w.d) + '</button>').join('') + '<span class="hint">TAP TO SHUFFLE</span>';
+  return HEROP.map(w => '<button style="flex-grow:' + ar(w).toFixed(4) + '" data-act="open" data-id="' + w.id + '"><span>' + esc(w.s) + '　' + fmt(w.d) + '</span></button>').join('');
 }
 function randomWork(avoidIds, avoidStudent) {
   for (let k = 0; k < 60; k++) {
@@ -490,7 +496,7 @@ function renderHome() {
       '<div class="ttl"><h1>CROQUIS</h1><p class="jp">毎日なにかを見て、なにかを描こう。</p><p class="en">DAILY DRAWING ARCHIVE</p><p class="tag">他人のつくったものをよく見よう。</p></div>' +
       '<div id="heroBox">' + heroRow(HEROP, 'shuffle') + '</div>' +
       '<div class="hcap" id="hcap">' + heroCapHtml() + '</div>' +
-      '<p class="cap0">' + ay + ' — STUDENT DRAWING PROJECT</p></div></div>' +
+      '<p class="cap0"><span>' + ay + ' — STUDENT DRAWING PROJECT</span><span class="hint">TAP TO SHUFFLE</span></p></div></div>' +
     '<div class="band"><div class="in">' +
       flipHtml +
       '<section class="sec"><h2 class="rv">Recent Works</h2><p class="sub rv">最近の作品</p>' + jg('recent', ALL.slice(0, shown), 'name', ROW_H.recent) + '<button class="more" id="moreBtn" data-act="more">MORE</button></section>' +
