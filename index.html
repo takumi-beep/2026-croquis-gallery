@@ -16,11 +16,20 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .band.e{background:var(--ecru)}
 .bar{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:28px 0 20px;border-bottom:1px solid var(--rule);font-size:15px;letter-spacing:.02em}
 .bar small{flex:none;font-size:13px;color:var(--grey);letter-spacing:.06em}
+/* 学校名のすぐ下の天気と気温 */
+.wx{padding:26px 0 0;min-height:144px;display:grid;grid-template-columns:auto auto;justify-content:start;align-items:center;column-gap:16px;opacity:0;transition:opacity 1.2s ease}
+.wx.on{opacity:1}
+.wx.off{display:none}
+.wx .wxd{grid-column:1/-1;margin:0 0 4px;font-size:15px;letter-spacing:.14em;color:var(--ink)}
+.wx .wxi{display:block;width:46px;height:46px;color:var(--ink)}
+.wx .wxt{font-size:40px;font-weight:300;line-height:1.1;letter-spacing:.04em;color:var(--ink)}
+.wx .wxp{grid-column:2;margin:2px 0 0;font-size:12px;letter-spacing:.14em;color:var(--grey)}
+.wx .wxc{grid-column:1/-1;margin-top:10px;font-size:10px;letter-spacing:.04em;color:var(--grey);opacity:.75;text-decoration:underline;text-underline-offset:2px}
 .ttl{padding:60px 0 32px}
+.wx:not(.off)+.ttl{padding-top:36px}
 .ttl h1{margin:0;font-weight:400;font-size:clamp(34px,5vw,46px);line-height:1.2}
 .ttl .jp{margin:14px 0 0;font-size:clamp(22px,3vw,28px)}
 .ttl .en{margin:10px 0 0;font-size:13px;color:var(--grey);letter-spacing:.05em}
-.ttl .tag{margin:6px 0 0;font-size:17px}
 .crumb{font-size:13px;letter-spacing:.06em;color:var(--grey);margin-bottom:14px}
 /* 開いた直後：タイトルが順に浮かび上がる */
 @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
@@ -29,13 +38,6 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .ttl>*:nth-child(2){animation-delay:.15s}
 .ttl>*:nth-child(3){animation-delay:.3s}
 .ttl>*:nth-child(4){animation-delay:.45s}
-/* 曽代の天気と気温 */
-.ttl>.wx{animation:none;margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 16px;font-size:13px;letter-spacing:.08em;color:var(--grey);opacity:0;transition:opacity 1.2s ease}
-.ttl>.wx.on{opacity:1;margin-top:20px}
-.wx .wxt{color:var(--ink);font-size:22px;font-weight:300;letter-spacing:.02em;line-height:1.3}
-.wx .wxw{color:var(--ink);font-size:14px;letter-spacing:.06em}
-.wx .wxs{font-variant-numeric:tabular-nums}
-.wx .wxc{font-size:10px;letter-spacing:.04em;color:var(--grey);opacity:.75;text-decoration:underline;text-underline-offset:2px}
 /* スクロールで現れる */
 .rv{opacity:0;transform:translateY(18px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
 .rv.on{opacity:1;transform:none}
@@ -57,6 +59,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .sec h2{margin:0;font-weight:400;font-size:clamp(24px,3vw,30px)}
 .sec .sub{margin:4px 0 28px;font-size:15px;color:var(--grey)}
 /* パラパラ漫画 */
+.ftabs{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0 auto 20px}
+.ftabs .fn{margin-left:8px;font-size:11px;opacity:.6}
 .fstage{display:block;margin:0 auto;aspect-ratio:var(--a);width:min(100%,calc(64vh * var(--a)));position:relative;container-type:size;background:#fff;border:1px solid rgba(0,0,0,.06);border-radius:18px;overflow:hidden}
 .fstage img{width:100%;height:100%;object-fit:contain;display:block}
 .fctl{display:flex;align-items:center;gap:16px;margin:20px auto 0;max-width:640px}
@@ -101,9 +105,11 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .hm i.x{visibility:hidden}
 .note{font-size:12px;color:var(--grey)}
 .hr{border:0;border-top:1px solid var(--rule);margin:48px 0}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{min-height:44px;padding:0 18px;border:1px solid var(--rule);font-size:13px;display:inline-flex;align-items:center}
 .chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+/* Archive の月ボタンと並び順ボタン */
+.archbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px 24px;margin-bottom:28px}
 .foot{display:flex;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;padding:28px 0 40px;font-size:12px;letter-spacing:.08em;color:var(--grey)}
 .foot small{font-size:10px;letter-spacing:.06em;opacity:.7}
 /* 拡大表示 */
@@ -120,10 +126,9 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #lbMsg[hidden]{display:none}
 #lb .lbbar{display:flex;gap:16px;align-items:center;font-size:13px;color:var(--grey)}
 #lb button{min-height:44px;min-width:44px;padding:0 14px;border:1px solid var(--rule);background:#fff;text-align:center}
-@media(max-width:700px){.studs{grid-template-columns:repeat(2,1fr)}.hm-row>span{width:44px;font-size:10px}.jr{gap:10px;margin-bottom:20px}.meta{font-size:13px}.meta small{font-size:11px}.fctl{gap:10px}.fctl button{min-width:72px}.fcap{min-width:7em;font-size:12px}.hcap,.hcap button{font-size:12px}.bar{gap:12px}.bar>button{font-size:11.5px;line-height:1.45;letter-spacing:.03em}.bar small{font-size:12px}.foot{font-size:10.5px}.wx .wxt{font-size:19px}}
+@media(max-width:700px){.studs{grid-template-columns:repeat(2,1fr)}.hm-row>span{width:44px;font-size:10px}.jr{gap:10px;margin-bottom:20px}.meta{font-size:13px}.meta small{font-size:11px}.fctl{gap:10px}.fctl button{min-width:72px}.fcap{min-width:7em;font-size:12px}.hcap,.hcap button{font-size:12px}.bar{gap:12px}.bar>button{font-size:11.5px;line-height:1.45;letter-spacing:.03em}.bar small{font-size:12px}.foot{font-size:10.5px}.wx{min-height:132px}.wx .wxd{font-size:13px}.wx .wxi{width:40px;height:40px}.wx .wxt{font-size:34px}}
 /* 「動きを減らす」設定の人：移動や拡大は止め、じわっと現れる動きだけ残す */
 .reduce .ttl>*{animation-name:fade}
-.reduce .ttl>.wx{animation:none}
 .reduce .rv{transform:none;transition:opacity .9s ease}
 .reduce .stu.rv{transition:opacity .9s ease,background .3s}
 .reduce .frame img{transition:opacity .7s ease}
@@ -148,7 +153,7 @@ window.onerror = function (msg, src, line) { showErr_(msg + '（' + line + '行�
 setTimeout(function () { if (!LOADED) showErr_('データの読み込みに時間がかかっています。ページを再読み込みしてください。'); }, 20000);
 </script>
 <script>
-const BUILD = '2026-12-14-a';  // 版番号。フッターに小さく出る。古いページが表示されていないかの確認用
+const BUILD = '2026-12-14-b';  // 版番号。フッターに小さく出る。古いページが表示されていないかの確認用
 const SCHOOL = 'GIFU ACADEMY OF FOREST SCIENCE AND CULTURE';  // 左上とフッターに出る学校名
 const RECENT_STEP = 8;
 const ACADEMIC_YEAR = 2026;   // 年度（4月始まり）。0にすると最初の作品の日付から自動で決める
@@ -156,7 +161,7 @@ const ACADEMIC_YEAR = 2026;   // 年度（4月始まり）。0にすると最初
 const WX_ON = true;           // false にすると天気と気温を出さない
 const WX_LAT = 35.57;         // 緯度。概略値。Googleマップで場所を長押しすると正確な数字が出る
 const WX_LON = 136.91;        // 経度。同上
-const WX_PLACE = 'SODAI, MINO';  // 表示する地名
+const WX_PLACE = 'Sodai, Mino-city';  // 表示する地名
 const WX_REFRESH_MIN = 20;    // 画面を開いている間、何分おきに取り直すか
 // ▼ 作品の大きさの調整 ▼
 const ROW_SCALE = 1.3;        // 行の高さの倍率（パソコン）。大きくしたいときはこの数字を上げる
@@ -165,12 +170,15 @@ const MOBILE_SCALE = 0.7;     // スマホ幅（640px未満）で、さらにか
 const FLIP_MS = 220;          // 1コマの長さ（ミリ秒）。小さいほど速い
 const FLIP_ONE_PER_DAY = false; // true にすると、1日につき最後の1枚だけを使う
 const FLIP_MIN = 20;          // トップのパラパラ漫画に選ばれる学生の最低作品数
+const FLIP_YEAR_START = 4;    // 区切りの年度の始まりの月。4＝4月始まり（年度）、1＝1月始まり（暦年）
+const FLIP_SEGMENTS = 3;      // パラパラ漫画を分ける数（直近の何年度ぶんか）
 // ▲ ここまで ▲
 const ROW_H = { recent: 300, year: 260, pair: 340, archive: 190 };
 const GAP = 16;               // 横の間隔（CSSの .jr の gap と同じ値）
 const MON = ['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
+const MONS = ['Jan.','Feb.','Mar.','Apr.','May','Jun.','Jul.','Aug.','Sep.','Oct.','Nov.','Dec.'];
 const NUM = ['Zero','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve'];
-// WMOの天気コード → 日本語
+// WMOの天気コード → 日本語（アイコンの説明文に使う）
 const WX_JA = { 0:'快晴', 1:'晴れ', 2:'晴れ時々くもり', 3:'くもり', 45:'霧', 48:'霧', 51:'霧雨', 53:'霧雨', 55:'霧雨', 56:'凍る霧雨', 57:'凍る霧雨', 61:'小雨', 63:'雨', 65:'強い雨', 66:'みぞれ', 67:'みぞれ', 71:'小雪', 73:'雪', 75:'大雪', 77:'雪', 80:'にわか雨', 81:'にわか雨', 82:'激しいにわか雨', 85:'にわか雪', 86:'にわか雪', 95:'雷雨', 96:'雷雨・ひょう', 99:'雷雨・ひょう' };
 // OSの「動きを減らす」設定。アドレスの末尾に ?motion=1 を付けると、この設定を無視して動きを出す（確認用）
 const FORCE_MOTION = /[?&]motion=1(&|$)/.test(location.search);
@@ -180,7 +188,9 @@ if (REDUCE) document.documentElement.classList.add('reduce');
 const app = document.getElementById('app');
 const lb = document.getElementById('lb'), lbImg = document.getElementById('lbImg'), lbCap = document.getElementById('lbCap');
 const lbMsg = document.getElementById('lbMsg'), lbp = document.getElementById('lbp');
-let DATA, ALL = [], BYID = {}, COUNT = {}, CUR = [], LB = 0, shown = RECENT_STEP, JG = {}, HEROP = [], MULTI = false, WX = null;
+let DATA, ALL = [], BYID = {}, COUNT = {}, CUR = [], LB = 0, shown = RECENT_STEP, JG = {}, HEROP = [], MULTI = false, WX = null, WXFAIL = false;
+let ST = { code: null, month: 'ALL', order: 'new' };
+let FLS = { segs: [], cur: 0 };
 let FL = { ws: [], i: 0, timer: null, ok: {}, want: false, vis: true }, FLIO = null, RVIO = null;
 const THUMB = (id, w) => 'https://drive.google.com/thumbnail?sz=w' + w + '&id=' + id;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -206,27 +216,56 @@ function imgErr(el) {
 }
 lbImg.onerror = function () { lbImg.hidden = true; lbMsg.hidden = false; };
 // ---- 曽代の天気と気温 ----
+const CLOUD_D = 'M14 34a7 7 0 0 1 .9-13.9A10 10 0 0 1 34.3 18.6 8 8 0 0 1 35 34z';
+const WX_ICONS = {
+  sun: '<circle cx="24" cy="24" r="8"/><path d="M24 6v5M24 37v5M6 24h5M37 24h5M11.3 11.3l3.5 3.5M33.2 33.2l3.5 3.5M11.3 36.7l3.5-3.5M33.2 14.8l3.5-3.5"/>',
+  moon: '<path d="M31 8a16 16 0 1 0 10 28A13 13 0 0 1 31 8z"/>',
+  part: '<circle cx="17" cy="16" r="5.5"/><path d="M17 4.5v2.5M5.5 16H8M8.9 7.9l1.8 1.8M25.1 7.9l-1.8 1.8"/><path style="fill:var(--ecru)" transform="translate(5,4)" d="' + CLOUD_D + '"/>',
+  cloud: '<path transform="translate(0,2)" d="' + CLOUD_D + '"/>',
+  fog: '<path d="M10 16h28M6 24h36M10 32h28M16 40h16"/>',
+  rain: '<path transform="translate(0,-5)" d="' + CLOUD_D + '"/><path d="M17 33l-2 6M25 33l-2 6M33 33l-2 6"/>',
+  snow: '<path transform="translate(0,-5)" d="' + CLOUD_D + '"/><path d="M17 36v5M14.5 38.5h5M26 38v5M23.5 40.5h5M33.5 36v5M31 38.5h5"/>',
+  thunder: '<path transform="translate(0,-5)" d="' + CLOUD_D + '"/><path d="M26 30l-6 8h6l-4 8"/>'
+};
+function wxIcon(code, day) {
+  let k = 'cloud';
+  if (code === 0 || code === 1) k = day ? 'sun' : 'moon';
+  else if (code === 2) k = day ? 'part' : 'cloud';
+  else if (code === 45 || code === 48) k = 'fog';
+  else if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) k = 'rain';
+  else if ((code >= 71 && code <= 77) || code === 85 || code === 86) k = 'snow';
+  else if (code >= 95) k = 'thunder';
+  const label = WX_JA[code] || '';
+  return '<svg class="wxi" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="' + label + '"><title>' + label + '</title>' + WX_ICONS[k] + '</svg>';
+}
 function wxHtml() {
   if (!WX) return '';
   const t = Math.round(WX.t);
-  const label = WX_JA[WX.code] || '';
-  return '<span>' + esc(WX_PLACE) + '</span><span class="wxt">' + t + '°C</span>' +
-    (label ? '<span class="wxw">' + label + '</span>' : '') +
-    (WX.time ? '<span class="wxs">' + esc(WX.time) + '</span>' : '') +
+  const p = WX.date.split('-');
+  const dateText = (+p[2]) + ' ' + MONS[+p[1] - 1] + ' ' + p[0];
+  return '<p class="wxd">' + dateText + '</p>' + wxIcon(WX.code, WX.day) +
+    '<span class="wxt">' + t + '°C</span><p class="wxp">' + esc(WX_PLACE) + '</p>' +
     '<a class="wxc" href="https://open-meteo.com/" target="_blank" rel="noopener">Weather data by Open-Meteo.com</a>';
 }
-// 画面にある天気の入れ物（.wx）に中身を入れる。ゆっくり現れる
+// 画面の天気の入れ物（.wx）に中身を入れる。ゆっくり現れる
 function wxDraw() {
   const h = wxHtml();
   if (!h) return;
   document.querySelectorAll('.wx').forEach(el => {
     el.innerHTML = h;
+    el.title = WX.time ? WX.time + ' 現在' : '';
+    el.classList.remove('off');
     requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('on')));
   });
 }
+// 学校名の下に置く入れ物
+function wxBox() {
+  if (!WX_ON) return '';
+  return '<div class="wx' + (WXFAIL ? ' off' : '') + '"></div>';
+}
 function wxLoad() {
   if (!WX_ON) return;
-  const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + WX_LAT + '&longitude=' + WX_LON + '&current=temperature_2m,weather_code&timezone=Asia%2FTokyo';
+  const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + WX_LAT + '&longitude=' + WX_LON + '&current=temperature_2m,weather_code,is_day&timezone=Asia%2FTokyo';
   const ctl = ('AbortController' in window) ? new AbortController() : null;
   const to = ctl ? setTimeout(() => ctl.abort(), 8000) : null;
   fetch(url, ctl ? { signal: ctl.signal } : {})
@@ -234,10 +273,19 @@ function wxLoad() {
     .then(j => {
       const c = j && j.current;
       if (!c || typeof c.temperature_2m !== 'number') throw new Error('no data');
-      WX = { t: c.temperature_2m, code: c.weather_code, time: String(c.time || '').slice(11, 16) };
+      const ct = String(c.time || '');
+      const now = new Date();
+      const fb = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+      WX = { t: c.temperature_2m, code: c.weather_code, day: c.is_day !== 0, date: /^\d{4}-\d{2}-\d{2}/.test(ct) ? ct.slice(0, 10) : fb, time: ct.slice(11, 16) };
+      WXFAIL = false;
       wxDraw();
     })
-    .catch(() => {})
+    .catch(() => {
+      if (!WX) {
+        WXFAIL = true;
+        document.querySelectorAll('.wx').forEach(el => el.classList.add('off'));
+      }
+    })
     .then(() => { if (to) clearTimeout(to); });
 }
 function wxStart() {
@@ -265,7 +313,7 @@ function showDebug() {
     '?motion=1: ' + (FORCE_MOTION ? 'あり' : 'なし'),
     '実際に適用（REDUCE）: ' + (REDUCE ? 'ON（動きを抑える）' : 'OFF（動きを出す）'),
     'IntersectionObserver: ' + ('IntersectionObserver' in window ? 'あり' : 'なし'),
-    '天気: ' + (WX ? WX.t + '°C / code ' + WX.code + ' / ' + WX.time : (WX_ON ? '未取得または失敗' : 'オフ')),
+    '天気: ' + (WX ? WX.t + '°C / code ' + WX.code + ' / ' + WX.date + ' ' + WX.time : (WX_ON ? (WXFAIL ? '取得に失敗' : '取得中') : 'オフ')),
     '画面: ' + window.innerWidth + '×' + window.innerHeight + ' @' + (window.devicePixelRatio || 1),
     'UA: ' + navigator.userAgent.slice(0, 100)
   ];
@@ -322,8 +370,11 @@ function layoutJG(key) {
   g.done = true;
 }
 function layoutAll() { Object.keys(JG).forEach(layoutJG); setHero(); }
-function chip(code, val, text, cur) {
-  return '<button class="chip' + (val === cur ? ' on' : '') + '" data-act="month" data-code="' + code + '" data-month="' + val + '">' + text + '</button>';
+function monthChip(val, text) {
+  return '<button class="chip' + (val === ST.month ? ' on' : '') + '" data-act="month" data-month="' + val + '">' + text + '</button>';
+}
+function orderChip(val, text) {
+  return '<button class="chip' + (val === ST.order ? ' on' : '') + '" data-act="order" data-order="' + val + '">' + text + '</button>';
 }
 function bar(ay) {
   return '<div class="bar"><button data-act="home">' + SCHOOL + '</button><small>' + ay + ' / ' + (ay + 1) + '</small></div>';
@@ -450,11 +501,30 @@ function pickFlipStudent(ex) {
   const pool = el.length > 1 ? el.filter(s => s.code !== ex) : el;
   return pool[Math.floor(Math.random() * pool.length)];
 }
-function flipWorksOf(s) {
-  if (!FLIP_ONE_PER_DAY) return s.works;
+function flipWorksOf(ws) {
+  if (!FLIP_ONE_PER_DAY) return ws;
   const by = {};
-  s.works.forEach(w => { by[w.d] = w; });
+  ws.forEach(w => { by[w.d] = w; });
   return Object.keys(by).sort().map(k => by[k]);
+}
+// 年度（FLIP_YEAR_START月始まり）の番号
+function fyOf(w) {
+  const y = +w.d.slice(0, 4), m = +w.d.slice(4, 6);
+  return m >= FLIP_YEAR_START ? y : y - 1;
+}
+// 一番新しい年度から数えて FLIP_SEGMENTS 年度ぶんを、新しい順に分ける
+function flipSegs(s) {
+  const by = {};
+  s.works.forEach(w => { const k = fyOf(w); (by[k] = by[k] || []).push(w); });
+  const keys = Object.keys(by).map(Number);
+  if (!keys.length) return [];
+  const top = Math.max.apply(null, keys);
+  const segs = keys
+    .filter(k => k > top - FLIP_SEGMENTS && by[k].length >= 2)
+    .sort((a, b) => b - a)
+    .map(k => ({ key: k, label: k + (FLIP_YEAR_START === 1 ? '' : '年度'), ws: flipWorksOf(by[k]) }));
+  if (segs.length) return segs;
+  return [{ key: 0, label: 'ALL', ws: flipWorksOf(s.works) }];
 }
 function flipNew(fw) { FL = { ws: fw, i: 0, timer: null, ok: {}, want: false, vis: true }; }
 // 先読み。ok の値：なし=未要求 / false=読み込み中 / true=読み込み済み / 'err'=失敗
@@ -538,21 +608,42 @@ function flipBegin(auto) {
 function flipStageHtml(fw) {
   const as = fw.map(ar).sort((a, b) => a - b);
   const fa = as[Math.floor(as.length / 2)];
-  return '<div class="rv"><div class="fstage" id="fstage" style="--a:' + fa.toFixed(4) + '"><img id="fimg" alt="" referrerpolicy="no-referrer"></div>' +
-    '<div class="fctl"><button id="fplay" data-act="fplay">PLAY</button><input type="range" id="frange" min="0" max="' + (fw.length - 1) + '" value="0" aria-label="コマ送り"><span class="fcap" id="fcap"></span></div></div>';
+  return '<div class="fstage" id="fstage" style="--a:' + fa.toFixed(4) + '"><img id="fimg" alt="" referrerpolicy="no-referrer"></div>' +
+    '<div class="fctl"><button id="fplay" data-act="fplay">PLAY</button><input type="range" id="frange" min="0" max="' + (fw.length - 1) + '" value="0" aria-label="コマ送り"><span class="fcap" id="fcap"></span></div>';
 }
-function flipHomeInner(s, fw) {
+// 年度のボタン（2つ以上あるときだけ）
+function flipTabsHtml() {
+  if (FLS.segs.length < 2) return '';
+  return '<div class="ftabs">' + FLS.segs.map((g, i) =>
+    '<button class="chip' + (i === FLS.cur ? ' on' : '') + '" data-act="fseg" data-i="' + i + '">' + g.label + '<span class="fn">' + g.ws.length + '</span></button>').join('') + '</div>';
+}
+function flipBlockHtml() {
+  return '<div class="rv">' + flipTabsHtml() + '<div id="flipBox">' + flipStageHtml(FL.ws) + '</div></div>';
+}
+// 年度のボタンを押したとき。再生中なら再生のまま、止めていたら止めたまま切り替える
+function flipSwitch(i) {
+  const g = FLS.segs[i], box = document.getElementById('flipBox');
+  if (!g || !box || i === FLS.cur) return;
+  const was = FL.want;
+  flipHalt();
+  FLS.cur = i;
+  flipNew(g.ws);
+  box.innerHTML = flipStageHtml(g.ws);
+  document.querySelectorAll('.ftabs .chip').forEach((b, k) => b.classList.toggle('on', k === i));
+  flipBegin(was);
+}
+function flipHomeInner(s) {
   const ws = s.works, first = ws[0], last = ws[ws.length - 1];
-  return '<h2 class="rv">Day by Day</h2><p class="sub rv">ひとりの学生の、描いた順の記録。</p>' + flipStageHtml(fw) +
+  return '<h2 class="rv">Day by Day</h2><p class="sub rv">ひとりの学生の、描いた順の記録。</p>' + flipBlockHtml() +
     '<div class="fwho"><button data-act="student" data-code="' + s.code + '">' + esc(s.label) + '　' + ws.length + ' WORKS　' + fmt(first.d) + ' — ' + fmt(last.d) + '　→</button><button data-act="fnext" data-code="' + s.code + '">ANOTHER</button></div>';
 }
 function flipNext(code) {
   const s = pickFlipStudent(code), sec = document.getElementById('flipHome');
   if (!s || !sec) return;
   flipHalt();
-  const fw = flipWorksOf(s);
-  flipNew(fw);
-  sec.innerHTML = flipHomeInner(s, fw);
+  FLS = { segs: flipSegs(s), cur: 0 };
+  flipNew(FLS.segs[0].ws);
+  sec.innerHTML = flipHomeInner(s);
   revealInit();
   flipBegin(!REDUCE);
 }
@@ -567,13 +658,13 @@ function renderHome() {
   const fs = pickFlipStudent();
   let flipHtml = '';
   if (fs) {
-    const fw = flipWorksOf(fs);
-    flipNew(fw);
-    flipHtml = '<section class="sec" id="flipHome">' + flipHomeInner(fs, fw) + '</section>';
+    FLS = { segs: flipSegs(fs), cur: 0 };
+    flipNew(FLS.segs[0].ws);
+    flipHtml = '<section class="sec" id="flipHome">' + flipHomeInner(fs) + '</section>';
   }
   app.innerHTML =
-    '<div class="band e"><div class="in">' + bar(ay) +
-      '<div class="ttl"><h1>CROQUIS</h1><p class="jp">毎日なにかを見て、なにかを描こう。</p><p class="en">DAILY DRAWING ARCHIVE</p><p class="tag">他人のつくったものをよく見よう。</p><p class="wx"></p></div>' +
+    '<div class="band e"><div class="in">' + bar(ay) + wxBox() +
+      '<div class="ttl"><h1>CROQUIS</h1><p class="jp">他人のつくったものをよく見よう。今日もなにか描こう。</p><p class="en">DAILY DRAWING ARCHIVE</p></div>' +
       '<div id="heroBox">' + heroRow(HEROP, 'shuffle') + '</div>' +
       '<div class="hcap" id="hcap">' + heroCapHtml() + '</div>' +
       '<p class="cap0"><span>' + ay + ' — STUDENT DRAWING PROJECT</span><span class="hint">TAP TO SHUFFLE</span></p></div></div>' +
@@ -594,16 +685,41 @@ function renderHome() {
 function grp(key, title, ym, arr) {
   return '<div><h2 class="rv">' + title + '</h2><p class="sub rv">' + MON[+ym.slice(4) - 1] + ' ' + ym.slice(0,4) + '</p>' + jg(key, arr, 'date', ROW_H.pair) + '</div>';
 }
-function renderStudent(code, month) {
+// Archive の中身（月のボタン、並び順のボタン、絵の一覧）
+function archiveInner(s) {
+  const ws = s.works;
+  const yms = Array.from(new Set(ws.map(w => w.d.slice(0,6))));
+  if (ST.order === 'new') yms.reverse();
+  let list = ST.month === 'ALL' ? ws : ws.filter(w => w.d.slice(0,6) === ST.month);
+  if (ST.order === 'new') list = list.slice().reverse();
+  CUR = list;
+  return '<div class="archbar"><div class="chips">' + monthChip('ALL', 'ALL') + yms.map(ym => monthChip(ym, ym.slice(0,4) + '.' + ym.slice(4))).join('') + '</div>' +
+    '<div class="chips">' + orderChip('new', 'NEWEST') + orderChip('old', 'OLDEST') + '</div></div>' +
+    jg('arch', list, 'date', ROW_H.archive);
+}
+// 月や並び順を変えたとき、ページの先頭に戻らず Archive だけ入れ替える
+function setArchive(p) {
+  Object.assign(ST, p);
+  const s = DATA.students.find(x => x.code === ST.code);
+  const box = document.getElementById('archBox');
+  if (!s || !box) return;
+  closeLb();
+  box.innerHTML = archiveInner(s);
+  layoutJG('arch');
+  revealInit();
+}
+function renderStudent(code) {
   closeLb();
   flipStop();
   JG = {};
+  ST = { code: code, month: 'ALL', order: 'new' };
   const s = DATA.students.find(x => x.code === code);
   const ws = s.works;
   const ay = ayStart();
   if (!ws.length) {
+    FLS = { segs: [], cur: 0 };
     flipNew([]);
-    app.innerHTML = '<div class="band e"><div class="in">' + bar(ay) + '<div class="ttl"><div class="crumb"><button data-act="home">CROQUIS ARCHIVE</button> / ' + esc(s.label.toUpperCase()) + '</div><h1>' + esc(s.label) + '</h1><p class="en">まだ作品がありません。</p><p class="wx"></p></div></div></div>' + foot();
+    app.innerHTML = '<div class="band e"><div class="in">' + bar(ay) + wxBox() + '<div class="ttl"><div class="crumb"><button data-act="home">CROQUIS ARCHIVE</button> / ' + esc(s.label.toUpperCase()) + '</div><h1>' + esc(s.label) + '</h1><p class="en">まだ作品がありません。</p></div></div></div>' + foot();
     wxDraw();
     return;
   }
@@ -615,29 +731,25 @@ function renderStudent(code, month) {
   const laterTitle = (NUM[n] || n) + ' Month' + (n > 1 ? 's' : '') + ' Later';
   const days = new Set(ws.map(w => w.d)).size;
   const span = Math.round((dUTC(last.d) - dUTC(first.d)) / 86400000);
-  const list = month === 'ALL' ? ws : ws.filter(w => w.d.slice(0,6) === month);
-  CUR = list;
-  const yms = Array.from(new Set(ws.map(w => w.d.slice(0,6))));
-  const fws = flipWorksOf(s);
+  FLS = { segs: flipSegs(s), cur: 0 };
+  const fws = FLS.segs.length ? FLS.segs[0].ws : [];
   flipNew(fws);
   const pair = first.id !== last.id ? [first, last] : [last];
   const pcap = pair.length === 2
     ? 'FIRST ' + fmt(first.d) + ' / LATEST ' + fmt(last.d) + ' · ' + span + ' DAYS'
     : 'LATEST ' + fmt(last.d);
   const flipHtml = fws.length >= 2
-    ? '<section class="sec"><h2 class="rv">Flipbook</h2><p class="sub rv">描いた順に、パラパラと。</p>' + flipStageHtml(fws) + '</section>'
+    ? '<section class="sec"><h2 class="rv">Flipbook</h2><p class="sub rv">描いた順に、パラパラと。</p>' + flipBlockHtml() + '</section>'
     : '';
   app.innerHTML =
-    '<div class="band e"><div class="in">' + bar(ay) +
-      '<div class="ttl"><div class="crumb"><button data-act="home">CROQUIS ARCHIVE</button> / ' + esc(s.label.toUpperCase()) + '</div><h1>' + esc(s.label) + '</h1><p class="en">' + first.d.slice(0,4) + ' — DAILY DRAWING</p><p class="en">' + ws.length + ' WORKS / ' + days + ' DAYS</p><p class="wx"></p></div>' +
+    '<div class="band e"><div class="in">' + bar(ay) + wxBox() +
+      '<div class="ttl"><div class="crumb"><button data-act="home">CROQUIS ARCHIVE</button> / ' + esc(s.label.toUpperCase()) + '</div><h1>' + esc(s.label) + '</h1><p class="en">' + first.d.slice(0,4) + ' — DAILY DRAWING</p><p class="en">' + ws.length + ' WORKS / ' + days + ' DAYS</p></div>' +
       heroRow(pair, 'open') +
       '<p class="pcap">' + pcap + '</p></div></div>' +
     '<div class="band"><div class="in">' +
       flipHtml +
       '<section class="sec">' + grp('begin', 'The Beginning', fym, begin) + (later.length ? '<hr class="hr">' + grp('later', laterTitle, lym, later) : '') + '</section>' +
-      '<section class="sec"><h2 class="rv">Archive</h2><p class="sub rv">制作の記録</p>' +
-        '<div class="chips">' + chip(code,'ALL','ALL',month) + yms.map(ym => chip(code, ym, ym.slice(0,4) + '.' + ym.slice(4), month)).join('') + '</div>' +
-        jg('arch', list, 'date', ROW_H.archive) + '</section>' +
+      '<section class="sec"><h2 class="rv">Archive</h2><p class="sub rv">制作の記録</p><div id="archBox">' + archiveInner(s) + '</div></section>' +
     '</div></div>' + foot();
   layoutAll();
   revealInit();
@@ -669,12 +781,14 @@ document.addEventListener('click', e => {
   if (!t) return;
   const a = t.dataset.act;
   if (a === 'home') renderHome();
-  else if (a === 'student') renderStudent(t.dataset.code, 'ALL');
-  else if (a === 'month') renderStudent(t.dataset.code, t.dataset.month);
+  else if (a === 'student') renderStudent(t.dataset.code);
+  else if (a === 'month') setArchive({ month: t.dataset.month });
+  else if (a === 'order') setArchive({ order: t.dataset.order });
   else if (a === 'more') { shown += RECENT_STEP; renderRecent(); }
   else if (a === 'open') openLb(t.dataset.id);
   else if (a === 'shuffle') shuffleHero(+t.dataset.i);
   else if (a === 'fplay') flipToggle();
+  else if (a === 'fseg') flipSwitch(+t.dataset.i);
   else if (a === 'fnext') flipNext(t.dataset.code);
   else if (a === 'prev') step(-1);
   else if (a === 'next') step(1);
