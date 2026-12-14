@@ -14,8 +14,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .in{max-width:1160px;margin:0 auto;padding:0 clamp(20px,5vw,56px)}
 .band{background:#fff}
 .band.e{background:var(--ecru)}
-.bar{display:flex;justify-content:space-between;align-items:center;padding:28px 0 20px;border-bottom:1px solid var(--rule);font-size:15px;letter-spacing:.02em}
-.bar small{font-size:13px;color:var(--grey);letter-spacing:.06em}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:28px 0 20px;border-bottom:1px solid var(--rule);font-size:15px;letter-spacing:.02em}
+.bar small{flex:none;font-size:13px;color:var(--grey);letter-spacing:.06em}
 .ttl{padding:60px 0 32px}
 .ttl h1{margin:0;font-weight:400;font-size:clamp(34px,5vw,46px);line-height:1.2}
 .ttl .jp{margin:14px 0 0;font-size:clamp(22px,3vw,28px)}
@@ -29,6 +29,13 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .ttl>*:nth-child(2){animation-delay:.15s}
 .ttl>*:nth-child(3){animation-delay:.3s}
 .ttl>*:nth-child(4){animation-delay:.45s}
+/* 曽代の天気と気温 */
+.ttl>.wx{animation:none;margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 16px;font-size:13px;letter-spacing:.08em;color:var(--grey);opacity:0;transition:opacity 1.2s ease}
+.ttl>.wx.on{opacity:1;margin-top:20px}
+.wx .wxt{color:var(--ink);font-size:22px;font-weight:300;letter-spacing:.02em;line-height:1.3}
+.wx .wxw{color:var(--ink);font-size:14px;letter-spacing:.06em}
+.wx .wxs{font-variant-numeric:tabular-nums}
+.wx .wxc{font-size:10px;letter-spacing:.04em;color:var(--grey);opacity:.75;text-decoration:underline;text-underline-offset:2px}
 /* スクロールで現れる */
 .rv{opacity:0;transform:translateY(18px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
 .rv.on{opacity:1;transform:none}
@@ -97,7 +104,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px}
 .chip{min-height:44px;padding:0 18px;border:1px solid var(--rule);font-size:13px;display:inline-flex;align-items:center}
 .chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
-.foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:28px 0 40px;font-size:12px;letter-spacing:.08em;color:var(--grey)}
+.foot{display:flex;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;padding:28px 0 40px;font-size:12px;letter-spacing:.08em;color:var(--grey)}
+.foot small{font-size:10px;letter-spacing:.06em;opacity:.7}
 /* 拡大表示 */
 #lb{position:fixed;inset:0;background:rgba(241,239,233,.97);z-index:9}
 #lb[hidden]{display:none}
@@ -112,9 +120,10 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 #lbMsg[hidden]{display:none}
 #lb .lbbar{display:flex;gap:16px;align-items:center;font-size:13px;color:var(--grey)}
 #lb button{min-height:44px;min-width:44px;padding:0 14px;border:1px solid var(--rule);background:#fff;text-align:center}
-@media(max-width:700px){.studs{grid-template-columns:repeat(2,1fr)}.hm-row>span{width:44px;font-size:10px}.jr{gap:10px;margin-bottom:20px}.meta{font-size:13px}.meta small{font-size:11px}.fctl{gap:10px}.fctl button{min-width:72px}.fcap{min-width:7em;font-size:12px}.hcap,.hcap button{font-size:12px}}
+@media(max-width:700px){.studs{grid-template-columns:repeat(2,1fr)}.hm-row>span{width:44px;font-size:10px}.jr{gap:10px;margin-bottom:20px}.meta{font-size:13px}.meta small{font-size:11px}.fctl{gap:10px}.fctl button{min-width:72px}.fcap{min-width:7em;font-size:12px}.hcap,.hcap button{font-size:12px}.bar{gap:12px}.bar>button{font-size:11.5px;line-height:1.45;letter-spacing:.03em}.bar small{font-size:12px}.foot{font-size:10.5px}.wx .wxt{font-size:19px}}
 /* 「動きを減らす」設定の人：移動や拡大は止め、じわっと現れる動きだけ残す */
 .reduce .ttl>*{animation-name:fade}
+.reduce .ttl>.wx{animation:none}
 .reduce .rv{transform:none;transition:opacity .9s ease}
 .reduce .stu.rv{transition:opacity .9s ease,background .3s}
 .reduce .frame img{transition:opacity .7s ease}
@@ -139,8 +148,16 @@ window.onerror = function (msg, src, line) { showErr_(msg + '（' + line + '行�
 setTimeout(function () { if (!LOADED) showErr_('データの読み込みに時間がかかっています。ページを再読み込みしてください。'); }, 20000);
 </script>
 <script>
+const BUILD = '2026-12-14-a';  // 版番号。フッターに小さく出る。古いページが表示されていないかの確認用
+const SCHOOL = 'GIFU ACADEMY OF FOREST SCIENCE AND CULTURE';  // 左上とフッターに出る学校名
 const RECENT_STEP = 8;
 const ACADEMIC_YEAR = 2026;   // 年度（4月始まり）。0にすると最初の作品の日付から自動で決める
+// ▼ 天気と気温の表示（Open-Meteo） ▼
+const WX_ON = true;           // false にすると天気と気温を出さない
+const WX_LAT = 35.57;         // 緯度。概略値。Googleマップで場所を長押しすると正確な数字が出る
+const WX_LON = 136.91;        // 経度。同上
+const WX_PLACE = 'SODAI, MINO';  // 表示する地名
+const WX_REFRESH_MIN = 20;    // 画面を開いている間、何分おきに取り直すか
 // ▼ 作品の大きさの調整 ▼
 const ROW_SCALE = 1.3;        // 行の高さの倍率（パソコン）。大きくしたいときはこの数字を上げる
 const MOBILE_SCALE = 0.7;     // スマホ幅（640px未満）で、さらにかける倍率
@@ -153,14 +170,17 @@ const ROW_H = { recent: 300, year: 260, pair: 340, archive: 190 };
 const GAP = 16;               // 横の間隔（CSSの .jr の gap と同じ値）
 const MON = ['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
 const NUM = ['Zero','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve'];
+// WMOの天気コード → 日本語
+const WX_JA = { 0:'快晴', 1:'晴れ', 2:'晴れ時々くもり', 3:'くもり', 45:'霧', 48:'霧', 51:'霧雨', 53:'霧雨', 55:'霧雨', 56:'凍る霧雨', 57:'凍る霧雨', 61:'小雨', 63:'雨', 65:'強い雨', 66:'みぞれ', 67:'みぞれ', 71:'小雪', 73:'雪', 75:'大雪', 77:'雪', 80:'にわか雨', 81:'にわか雨', 82:'激しいにわか雨', 85:'にわか雪', 86:'にわか雪', 95:'雷雨', 96:'雷雨・ひょう', 99:'雷雨・ひょう' };
 // OSの「動きを減らす」設定。アドレスの末尾に ?motion=1 を付けると、この設定を無視して動きを出す（確認用）
 const FORCE_MOTION = /[?&]motion=1(&|$)/.test(location.search);
-const REDUCE = !FORCE_MOTION && !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+const OS_REDUCE = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+const REDUCE = !FORCE_MOTION && OS_REDUCE;
 if (REDUCE) document.documentElement.classList.add('reduce');
 const app = document.getElementById('app');
 const lb = document.getElementById('lb'), lbImg = document.getElementById('lbImg'), lbCap = document.getElementById('lbCap');
 const lbMsg = document.getElementById('lbMsg'), lbp = document.getElementById('lbp');
-let DATA, ALL = [], BYID = {}, COUNT = {}, CUR = [], LB = 0, shown = RECENT_STEP, JG = {}, HEROP = [], MULTI = false;
+let DATA, ALL = [], BYID = {}, COUNT = {}, CUR = [], LB = 0, shown = RECENT_STEP, JG = {}, HEROP = [], MULTI = false, WX = null;
 let FL = { ws: [], i: 0, timer: null, ok: {}, want: false, vis: true }, FLIO = null, RVIO = null;
 const THUMB = (id, w) => 'https://drive.google.com/thumbnail?sz=w' + w + '&id=' + id;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -185,6 +205,46 @@ function imgErr(el) {
   if (box) box.classList.add('broken');
 }
 lbImg.onerror = function () { lbImg.hidden = true; lbMsg.hidden = false; };
+// ---- 曽代の天気と気温 ----
+function wxHtml() {
+  if (!WX) return '';
+  const t = Math.round(WX.t);
+  const label = WX_JA[WX.code] || '';
+  return '<span>' + esc(WX_PLACE) + '</span><span class="wxt">' + t + '°C</span>' +
+    (label ? '<span class="wxw">' + label + '</span>' : '') +
+    (WX.time ? '<span class="wxs">' + esc(WX.time) + '</span>' : '') +
+    '<a class="wxc" href="https://open-meteo.com/" target="_blank" rel="noopener">Weather data by Open-Meteo.com</a>';
+}
+// 画面にある天気の入れ物（.wx）に中身を入れる。ゆっくり現れる
+function wxDraw() {
+  const h = wxHtml();
+  if (!h) return;
+  document.querySelectorAll('.wx').forEach(el => {
+    el.innerHTML = h;
+    requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('on')));
+  });
+}
+function wxLoad() {
+  if (!WX_ON) return;
+  const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + WX_LAT + '&longitude=' + WX_LON + '&current=temperature_2m,weather_code&timezone=Asia%2FTokyo';
+  const ctl = ('AbortController' in window) ? new AbortController() : null;
+  const to = ctl ? setTimeout(() => ctl.abort(), 8000) : null;
+  fetch(url, ctl ? { signal: ctl.signal } : {})
+    .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(j => {
+      const c = j && j.current;
+      if (!c || typeof c.temperature_2m !== 'number') throw new Error('no data');
+      WX = { t: c.temperature_2m, code: c.weather_code, time: String(c.time || '').slice(11, 16) };
+      wxDraw();
+    })
+    .catch(() => {})
+    .then(() => { if (to) clearTimeout(to); });
+}
+function wxStart() {
+  if (!WX_ON) return;
+  wxLoad();
+  setInterval(() => { if (!document.hidden) wxLoad(); }, WX_REFRESH_MIN * 60 * 1000);
+}
 // スクロールで現れる動き
 function revealInit() {
   const els = document.querySelectorAll('.rv:not(.on)');
@@ -195,6 +255,24 @@ function revealInit() {
     }), { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
   }
   els.forEach(e => RVIO.observe(e));
+}
+// ?debug=1 を付けたときだけ、ブラウザが答えた値を画面の下に出す
+function showDebug() {
+  if (!/[?&]debug=1(&|$)/.test(location.search)) return;
+  const lines = [
+    'BUILD ' + BUILD,
+    'OSの動きを減らす設定（ブラウザの答え）: ' + (OS_REDUCE ? 'ON' : 'OFF'),
+    '?motion=1: ' + (FORCE_MOTION ? 'あり' : 'なし'),
+    '実際に適用（REDUCE）: ' + (REDUCE ? 'ON（動きを抑える）' : 'OFF（動きを出す）'),
+    'IntersectionObserver: ' + ('IntersectionObserver' in window ? 'あり' : 'なし'),
+    '天気: ' + (WX ? WX.t + '°C / code ' + WX.code + ' / ' + WX.time : (WX_ON ? '未取得または失敗' : 'オフ')),
+    '画面: ' + window.innerWidth + '×' + window.innerHeight + ' @' + (window.devicePixelRatio || 1),
+    'UA: ' + navigator.userAgent.slice(0, 100)
+  ];
+  const d = document.createElement('div');
+  d.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;z-index:20;background:rgba(34,33,32,.92);color:#fff;font:11px/1.5 monospace;padding:8px 10px;border-radius:6px;white-space:pre-wrap;word-break:break-all';
+  d.textContent = lines.join('\n');
+  document.body.appendChild(d);
 }
 function ayStart() {
   if (ACADEMIC_YEAR) return ACADEMIC_YEAR;
@@ -248,10 +326,10 @@ function chip(code, val, text, cur) {
   return '<button class="chip' + (val === cur ? ' on' : '') + '" data-act="month" data-code="' + code + '" data-month="' + val + '">' + text + '</button>';
 }
 function bar(ay) {
-  return '<div class="bar"><button data-act="home">FOREST CULTURE ACADEMY</button><small>' + ay + ' / ' + (ay + 1) + '</small></div>';
+  return '<div class="bar"><button data-act="home">' + SCHOOL + '</button><small>' + ay + ' / ' + (ay + 1) + '</small></div>';
 }
 function foot() {
-  return '<div class="band e"><div class="in foot"><span>FOREST CULTURE ACADEMY / CROQUIS ARCHIVE</span><span>UPDATED ' + esc(DATA.updatedAt || '') + '</span></div></div>';
+  return '<div class="band e"><div class="in foot"><span>' + SCHOOL + ' / CROQUIS ARCHIVE</span><span>UPDATED ' + esc(DATA.updatedAt || '') + ' <small>BUILD ' + BUILD + '</small></span></div></div>';
 }
 function init(d) {
   DATA = d;
@@ -262,6 +340,8 @@ function init(d) {
   ALL.sort((a, b) => (b.d + b.t).localeCompare(a.d + a.t));
   MULTI = new Set(ALL.map(w => w.s)).size > 1;
   renderHome();
+  wxStart();
+  showDebug();
 }
 // ---- 大きな作品の並び（トップの2枚／学生ページの最初と最新） ----
 function heroRow(pick, act) {
@@ -493,7 +573,7 @@ function renderHome() {
   }
   app.innerHTML =
     '<div class="band e"><div class="in">' + bar(ay) +
-      '<div class="ttl"><h1>CROQUIS</h1><p class="jp">毎日なにかを見て、なにかを描こう。</p><p class="en">DAILY DRAWING ARCHIVE</p><p class="tag">他人のつくったものをよく見よう。</p></div>' +
+      '<div class="ttl"><h1>CROQUIS</h1><p class="jp">毎日なにかを見て、なにかを描こう。</p><p class="en">DAILY DRAWING ARCHIVE</p><p class="tag">他人のつくったものをよく見よう。</p><p class="wx"></p></div>' +
       '<div id="heroBox">' + heroRow(HEROP, 'shuffle') + '</div>' +
       '<div class="hcap" id="hcap">' + heroCapHtml() + '</div>' +
       '<p class="cap0"><span>' + ay + ' — STUDENT DRAWING PROJECT</span><span class="hint">TAP TO SHUFFLE</span></p></div></div>' +
@@ -506,6 +586,7 @@ function renderHome() {
   layoutAll();
   syncRecent();
   revealInit();
+  wxDraw();
   if (fs) flipBegin(!REDUCE);
   window.scrollTo(0, 0);
   LOADED = true;
@@ -522,7 +603,8 @@ function renderStudent(code, month) {
   const ay = ayStart();
   if (!ws.length) {
     flipNew([]);
-    app.innerHTML = '<div class="band e"><div class="in">' + bar(ay) + '<div class="ttl"><div class="crumb"><button data-act="home">CROQUIS ARCHIVE</button> / ' + esc(s.label.toUpperCase()) + '</div><h1>' + esc(s.label) + '</h1><p class="en">まだ作品がありません。</p></div></div></div>' + foot();
+    app.innerHTML = '<div class="band e"><div class="in">' + bar(ay) + '<div class="ttl"><div class="crumb"><button data-act="home">CROQUIS ARCHIVE</button> / ' + esc(s.label.toUpperCase()) + '</div><h1>' + esc(s.label) + '</h1><p class="en">まだ作品がありません。</p><p class="wx"></p></div></div></div>' + foot();
+    wxDraw();
     return;
   }
   const first = ws[0], last = ws[ws.length - 1];
@@ -547,7 +629,7 @@ function renderStudent(code, month) {
     : '';
   app.innerHTML =
     '<div class="band e"><div class="in">' + bar(ay) +
-      '<div class="ttl"><div class="crumb"><button data-act="home">CROQUIS ARCHIVE</button> / ' + esc(s.label.toUpperCase()) + '</div><h1>' + esc(s.label) + '</h1><p class="en">' + first.d.slice(0,4) + ' — DAILY DRAWING</p><p class="en">' + ws.length + ' WORKS / ' + days + ' DAYS</p></div>' +
+      '<div class="ttl"><div class="crumb"><button data-act="home">CROQUIS ARCHIVE</button> / ' + esc(s.label.toUpperCase()) + '</div><h1>' + esc(s.label) + '</h1><p class="en">' + first.d.slice(0,4) + ' — DAILY DRAWING</p><p class="en">' + ws.length + ' WORKS / ' + days + ' DAYS</p><p class="wx"></p></div>' +
       heroRow(pair, 'open') +
       '<p class="pcap">' + pcap + '</p></div></div>' +
     '<div class="band"><div class="in">' +
@@ -559,6 +641,7 @@ function renderStudent(code, month) {
     '</div></div>' + foot();
   layoutAll();
   revealInit();
+  wxDraw();
   if (fws.length > 1) flipBegin(false);
   window.scrollTo(0, 0);
 }
