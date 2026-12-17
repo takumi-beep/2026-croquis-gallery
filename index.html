@@ -20,7 +20,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .ttl{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;padding:60px 0 32px}
 .tt{min-width:0}
 .ttl h1{margin:0;font-weight:400;font-size:clamp(34px,5vw,46px);line-height:1.2}
-.ttl .jp{margin:14px 0 0;font-size:clamp(22px,3vw,28px)}
+.ttl .jp{margin:14px 0 0;font-size:clamp(18px,2.4vw,24px);line-height:1.7}
 .ttl .en{margin:10px 0 0;font-size:13px;color:var(--grey);letter-spacing:.05em}
 .crumb{font-size:13px;letter-spacing:.06em;color:var(--grey);margin-bottom:14px}
 /* 曽代の天気と気温（おまけなので小さく） */
@@ -43,23 +43,29 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 /* スクロールで現れる */
 .rv{opacity:0;transform:translateY(18px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
 .rv.on{opacity:1;transform:none}
-/* 大きな作品（トップは2枚、学生ページは最初と最新）：高さをそろえて中央に */
+/* 大きな作品（トップは「はじめ」と「いま」、学生ページは最初と最新）：高さをそろえて中央に */
 #heroBox{transition:opacity .35s ease}
 .hero{display:flex;align-items:flex-start;gap:2px;margin:0 auto;border-radius:18px;overflow:hidden;border:1px solid rgba(0,0,0,.06);background:#fff}
 .hero .cell{display:block;flex-basis:0;flex-shrink:1;min-width:0;aspect-ratio:var(--a);position:relative;container-type:size;overflow:hidden;transition:opacity .2s}
 .hero .cell.busy{opacity:.55}
 .hero img{width:100%;height:100%;object-fit:cover;display:block;background:#fff;opacity:0;transition:opacity .8s ease}
 .hero img.ld{opacity:1}
-/* トップの2枚の下の名前：それぞれの絵の左端にそろえる */
+/* トップの2枚の下の日付：それぞれの絵の左端にそろえる */
 .hcap{display:flex;gap:2px;max-width:var(--hw,100%);margin:14px auto 0;padding:0 1px;font-size:13px;color:var(--grey);letter-spacing:.04em}
 .hcap button{flex-basis:0;flex-shrink:1;min-width:0;font-size:13px;letter-spacing:.04em;color:var(--grey);text-align:left;padding-left:2px}
 .hcap button span{text-decoration:underline;text-underline-offset:3px}
 .pcap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 20px;width:100%;max-width:var(--hw,100%);margin:14px auto 0;padding-bottom:44px;font-size:13px;color:var(--grey);letter-spacing:.06em}
 .cap0{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 20px;max-width:var(--hw,100%);margin:8px auto 0;padding-bottom:44px;font-size:13px;color:var(--grey);letter-spacing:.04em}
-.cap0 .hint{letter-spacing:.12em}
+.cap0 .hint{letter-spacing:.08em}
 .sec{padding:56px 0 28px}
 .sec h2{margin:0;font-weight:400;font-size:clamp(24px,3vw,30px)}
 .sec .sub{margin:4px 0 28px;font-size:15px;color:var(--grey)}
+/* 量の図 */
+.stack{max-width:520px;margin:0 auto}
+.stack svg{display:block;width:100%;height:auto}
+.stack text{font-family:'Noto Sans JP',sans-serif;fill:var(--ink)}
+.stack text.g{fill:var(--grey)}
+.stknote{max-width:520px;margin:18px auto 0;font-size:13px;line-height:1.8;color:var(--grey);letter-spacing:.03em}
 /* パラパラ漫画 */
 .ftabs{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0 auto 20px}
 .ftabs .fn{margin-left:8px;font-size:11px;opacity:.6}
@@ -155,10 +161,15 @@ window.onerror = function (msg, src, line) { showErr_(msg + '（' + line + '行�
 setTimeout(function () { if (!LOADED) showErr_('データの読み込みに時間がかかっています。ページを再読み込みしてください。'); }, 20000);
 </script>
 <script>
-const BUILD = '2026-12-14-c';  // 版番号。フッターに小さく出る。古いページが表示されていないかの確認用
+const BUILD = '2026-12-16-a';  // 版番号。フッターに小さく出る。古いページが表示されていないかの確認用
 const SCHOOL = 'GIFU ACADEMY OF FOREST SCIENCE AND CULTURE';  // 左上とフッターに出る学校名
 const RECENT_STEP = 8;
 const ACADEMIC_YEAR = 2026;   // 年度（4月始まり）。0にすると最初の作品の日付から自動で決める
+// ▼ 最初の画面（同じ人の「はじめ」と「いま」） ▼
+const HERO_MIN_DAYS = 90;     // 「はじめ」と「いま」の間がこの日数以上ある学生から選ぶ
+// ▼ 量の図（積み上げた高さ） ▼
+const SHEET_MM = 0.09;        // A3コピー用紙1枚の厚み（mm）
+const TOTAL_SHEETS = 20000;   // 教室全体の累計の枚数（見積もり）
 // ▼ 天気と気温の表示（Open-Meteo） ▼
 const WX_ON = true;           // false にすると天気と気温を出さない
 const WX_LAT = 35.57;         // 緯度。概略値。Googleマップで場所を長押しすると正確な数字が出る
@@ -190,7 +201,7 @@ if (REDUCE) document.documentElement.classList.add('reduce');
 const app = document.getElementById('app');
 const lb = document.getElementById('lb'), lbImg = document.getElementById('lbImg'), lbCap = document.getElementById('lbCap');
 const lbMsg = document.getElementById('lbMsg'), lbp = document.getElementById('lbp');
-let DATA, ALL = [], BYID = {}, COUNT = {}, CUR = [], LB = 0, shown = RECENT_STEP, JG = {}, HEROP = [], MULTI = false, WX = null, WXFAIL = false;
+let DATA, ALL = [], BYID = {}, COUNT = {}, CUR = [], LB = 0, shown = RECENT_STEP, JG = {}, HEROP = [], HEROS = null, HERO_BUSY = false, WX = null, WXFAIL = false;
 let ST = { code: null, month: 'ALL', order: 'new' };
 let FLS = { segs: [], cur: 0 };
 let FL = { ws: [], i: 0, timer: null, ok: {}, want: false, vis: true }, FLIO = null, RVIO = null;
@@ -199,6 +210,8 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 const fmt = d => d ? d.slice(0,4) + '.' + d.slice(4,6) + '.' + d.slice(6,8) : '';
 const rc = w => w.x ? ' r' + w.x : '';
 const dUTC = d => Date.UTC(+d.slice(0,4), +d.slice(4,6) - 1, +d.slice(6,8));
+const daysBetween = (a, b) => Math.round((dUTC(b.d) - dUTC(a.d)) / 86400000);
+const num = n => Number(n).toLocaleString('ja-JP');
 // 作品の縦横比（幅÷高さ）。寸法がなければ3:4とみなす
 const ar = w => { const a = (w.w && w.h) ? w.w / w.h : 0.75; return Math.max(0.3, Math.min(3.5, a)); };
 // 表示幅に合ったサムネイルの大きさを選ぶ
@@ -317,6 +330,7 @@ function showDebug() {
     '実際に適用（REDUCE）: ' + (REDUCE ? 'ON（動きを抑える）' : 'OFF（動きを出す）'),
     'IntersectionObserver: ' + ('IntersectionObserver' in window ? 'あり' : 'なし'),
     '天気: ' + (WX ? WX.t + '°C / code ' + WX.code + ' / ' + WX.date + ' ' + WX.time : (WX_ON ? (WXFAIL ? '取得に失敗' : '取得中') : 'オフ')),
+    '作品数（サイト）: ' + ALL.length,
     '画面: ' + window.innerWidth + '×' + window.innerHeight + ' @' + (window.devicePixelRatio || 1),
     'UA: ' + navigator.userAgent.slice(0, 100)
   ];
@@ -392,12 +406,11 @@ function init(d) {
     s.works.forEach(w => { ALL.push(w); BYID[w.id] = w; COUNT[w.d] = (COUNT[w.d] || 0) + 1; });
   });
   ALL.sort((a, b) => (b.d + b.t).localeCompare(a.d + a.t));
-  MULTI = new Set(ALL.map(w => w.s)).size > 1;
   renderHome();
   wxStart();
   showDebug();
 }
-// ---- 大きな作品の並び（トップの2枚／学生ページの最初と最新） ----
+// ---- 大きな作品の並び（トップの「はじめ」と「いま」／学生ページの最初と最新） ----
 function heroRow(pick, act) {
   const A = pick.reduce((s, w) => s + ar(w), 0);
   return '<div class="hero" data-a="' + A.toFixed(4) + '" data-n="' + pick.length + '">' +
@@ -413,36 +426,60 @@ function setHero() {
     if (k === 0) document.documentElement.style.setProperty('--hw', w);
   });
 }
-function pickHero() {
-  const a = ALL[0];
-  const b = ALL.find(w => w.s !== a.s);
-  HEROP = b ? [a, b] : [a];
+// 「はじめ」と「いま」の間が HERO_MIN_DAYS 日以上ある学生から、ランダムに1人選ぶ
+function pickHeroStudent(exCode) {
+  const all = DATA.students.filter(s => s.works.length >= 2);
+  const span = s => daysBetween(s.works[0], s.works[s.works.length - 1]);
+  let pool = all.filter(s => span(s) >= HERO_MIN_DAYS && s.code !== exCode);
+  if (!pool.length) pool = all.filter(s => s.code !== exCode);
+  if (!pool.length) pool = all;
+  return pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
 }
-// 名前の行は、絵と同じ幅の比率で分け、それぞれの絵の左端にそろえる
+function setHeroStudent(s) {
+  HEROS = s;
+  const ws = s ? s.works : [];
+  if (ws.length >= 2) HEROP = [ws[0], ws[ws.length - 1]];
+  else HEROP = [ALL[0]];
+}
+// 2枚の下の日付：それぞれの絵の左端にそろえる
 function heroCapHtml() {
-  return HEROP.map(w => '<button style="flex-grow:' + ar(w).toFixed(4) + '" data-act="open" data-id="' + w.id + '"><span>' + esc(w.s) + '　' + fmt(w.d) + '</span></button>').join('');
+  const lab = HEROP.length === 2 ? ['はじめ', 'いま'] : ['いま'];
+  return HEROP.map((w, i) => '<button style="flex-grow:' + ar(w).toFixed(4) + '" data-act="open" data-id="' + w.id + '"><span>' + lab[i] + '　' + fmt(w.d) + '</span></button>').join('');
 }
-function randomWork(avoidIds, avoidStudent) {
-  for (let k = 0; k < 60; k++) {
-    const w = ALL[Math.floor(Math.random() * ALL.length)];
-    if (avoidIds.indexOf(w.id) < 0 && (!avoidStudent || w.s !== avoidStudent)) return w;
-  }
-  return ALL[Math.floor(Math.random() * ALL.length)];
+// 一番下の行の左側：名前と、2枚のあいだの日数
+function heroWhoHtml() {
+  if (HEROS && HEROP.length === 2) return esc(HEROS.label) + '　' + num(daysBetween(HEROP[0], HEROP[1])) + '日のあいだ';
+  return esc(HEROP[0].s);
 }
-// タップした1枚を別の作品に入れ替える。読み込めてから切り替える
-function shuffleHero(i, n) {
+// タップした学生を、別の人の「はじめ」と「いま」に入れ替える。2枚とも読み込めてから切り替える
+function shuffleHero(n) {
   n = n || 0;
-  if (n > 3 || !HEROP[i]) return;
-  const cell = document.querySelector('#heroBox .cell[data-i="' + i + '"]');
-  if (n === 0 && cell && cell.classList.contains('busy')) return;
-  if (cell) cell.classList.add('busy');
-  const other = HEROP[1 - i];
-  const w = randomWork(HEROP.map(x => x.id), (other && MULTI) ? other.s : null);
-  const im = new Image();
-  im.referrerPolicy = 'no-referrer';
-  im.onload = function () { HEROP[i] = w; drawHero(); };
-  im.onerror = function () { shuffleHero(i, n + 1); };
-  im.src = THUMB(w.id, 1400);
+  if (n === 0) {
+    if (HERO_BUSY) return;
+    HERO_BUSY = true;
+    document.querySelectorAll('#heroBox .cell').forEach(c => c.classList.add('busy'));
+  }
+  const s = n > 3 ? null : pickHeroStudent(HEROS ? HEROS.code : null);
+  if (!s) {
+    HERO_BUSY = false;
+    document.querySelectorAll('#heroBox .cell').forEach(c => c.classList.remove('busy'));
+    return;
+  }
+  const ws = s.works;
+  const ps = ws.length >= 2 ? [ws[0], ws[ws.length - 1]] : [ws[0]];
+  let left = ps.length, failed = false;
+  ps.forEach(w => {
+    const im = new Image();
+    im.referrerPolicy = 'no-referrer';
+    im.onload = function () {
+      left--;
+      if (!failed && left === 0) { setHeroStudent(s); drawHero(); HERO_BUSY = false; }
+    };
+    im.onerror = function () {
+      if (!failed) { failed = true; shuffleHero(n + 1); }
+    };
+    im.src = THUMB(w.id, 1400);
+  });
 }
 function drawHero() {
   const box = document.getElementById('heroBox');
@@ -452,9 +489,41 @@ function drawHero() {
     box.innerHTML = heroRow(HEROP, 'shuffle');
     const cap = document.getElementById('hcap');
     if (cap) cap.innerHTML = heroCapHtml();
+    const who = document.getElementById('hwho');
+    if (who) who.innerHTML = heroWhoHtml();
     setHero();
     box.style.opacity = 1;
   }, 180);
+}
+// ---- 量の図：サイトにある絵と、教室全体の累計を、同じ縮尺の山で並べる ----
+function stackHtml() {
+  const n = ALL.length;
+  const hSite = n * SHEET_MM / 1000;            // サイトにある絵の高さ（m）
+  const hAll = TOTAL_SHEETS * SHEET_MM / 1000;  // 教室全体の高さ（m）
+  const PPM = 170, G = 380, X0 = 70;            // 1mあたりの長さ、地面の位置、目盛りの位置
+  const y = m => G - m * PPM;
+  const bh = Math.max(hSite * PPM, 2), ah = hAll * PPM;
+  const cmSite = Math.round(hSite * 100);
+  let s = '<svg viewBox="0 0 440 430" role="img" aria-label="サイトにある絵' + num(n) + '枚は約' + cmSite + 'センチ、教室全体の累計約' + num(TOTAL_SHEETS) + '枚は約' + hAll.toFixed(1) + 'メートル">' +
+    '<defs><pattern id="sheets" width="4" height="3" patternUnits="userSpaceOnUse"><rect width="4" height="3" fill="#222120"/><rect y="2" width="4" height="1" fill="#6B685F"/></pattern></defs>';
+  [0.5, 1, 1.5, 2].forEach(m => { s += '<line x1="' + X0 + '" x2="420" y1="' + y(m) + '" y2="' + y(m) + '" stroke="#DDD9CF" stroke-dasharray="3 4"/>'; });
+  s += '<line x1="' + X0 + '" x2="' + X0 + '" y1="' + y(2) + '" y2="' + G + '" stroke="#6B685F"/>';
+  [[0, '0'], [0.5, '0.5m'], [1, '1m'], [1.5, '1.5m'], [2, '2m']].forEach(t => {
+    s += '<line x1="' + (X0 - 6) + '" x2="' + X0 + '" y1="' + y(t[0]) + '" y2="' + y(t[0]) + '" stroke="#6B685F"/>' +
+      '<text class="g" x="' + (X0 - 10) + '" y="' + (y(t[0]) + 4) + '" text-anchor="end" font-size="12">' + t[1] + '</text>';
+  });
+  s += '<rect x="140" y="' + (G - bh) + '" width="60" height="' + bh + '" fill="url(#sheets)"/>';
+  s += '<rect x="280" y="' + (G - ah) + '" width="80" height="' + ah + '" fill="url(#sheets)"/>';
+  s += '<line x1="' + X0 + '" x2="420" y1="' + G + '" y2="' + G + '" stroke="#222120" stroke-width="1.5"/>';
+  s += '<text class="g" x="170" y="' + (G - bh - 34) + '" text-anchor="middle" font-size="13">サイトにある絵</text>' +
+    '<text x="170" y="' + (G - bh - 12) + '" text-anchor="middle" font-size="17">' + num(n) + '枚　約' + cmSite + 'cm</text>';
+  s += '<text class="g" x="320" y="' + (G - ah - 34) + '" text-anchor="middle" font-size="13">教室全体の累計</text>' +
+    '<text x="320" y="' + (G - ah - 12) + '" text-anchor="middle" font-size="17">約' + num(TOTAL_SHEETS) + '枚　約' + hAll.toFixed(1) + 'm</text>';
+  s += '</svg>';
+  const pct = Math.min(100, Math.round(n / TOTAL_SHEETS * 100));
+  return '<section class="sec"><h2 class="rv">Stack</h2><p class="sub rv">描かれた絵を、A3のコピー用紙として積み上げると。</p>' +
+    '<div class="stack rv">' + s + '</div>' +
+    '<p class="stknote rv">サイトに載っているのは、写真に残っている約' + num(n) + '枚で、教室全体の約' + pct + '%にあたります。<br>A3のコピー用紙1枚を' + SHEET_MM + 'mmとして計算しています。累計の枚数は見積もりです。</p></section>';
 }
 function yearPicks() {
   const asc = ALL.slice().reverse(), n = asc.length;
@@ -662,7 +731,7 @@ function renderHome() {
   shown = RECENT_STEP;
   if (!ALL.length) { app.innerHTML = '<div class="in"><p class="note" style="padding-top:48px">準備中です。</p></div>'; LOADED = true; return; }
   const ay = ayStart();
-  pickHero();
+  setHeroStudent(pickHeroStudent());
   const fs = pickFlipStudent();
   let flipHtml = '';
   if (fs) {
@@ -672,12 +741,13 @@ function renderHome() {
   }
   app.innerHTML =
     '<div class="band e"><div class="in">' + bar(ay) +
-      '<div class="ttl"><div class="tt"><h1>CROQUIS</h1><p class="jp">他人のつくったものをよく見よう。今日もなにか描こう。</p><p class="en">DAILY DRAWING ARCHIVE</p></div>' + wxBox() + '</div>' +
+      '<div class="ttl"><div class="tt"><h1>CROQUIS</h1><p class="jp">クロッキー教室は、絵をうまく描くための実習ではありません。<br>「よく見る」ことを身につけるための時間です。</p><p class="en">DAILY DRAWING ARCHIVE</p></div>' + wxBox() + '</div>' +
       '<div id="heroBox">' + heroRow(HEROP, 'shuffle') + '</div>' +
       '<div class="hcap" id="hcap">' + heroCapHtml() + '</div>' +
-      '<p class="cap0"><span>' + ay + ' — STUDENT DRAWING PROJECT</span><span class="hint">TAP TO SHUFFLE</span></p></div></div>' +
+      '<p class="cap0"><span id="hwho">' + heroWhoHtml() + '</span><span class="hint">タップで、別の人へ</span></p></div></div>' +
     '<div class="band"><div class="in">' +
       flipHtml +
+      stackHtml() +
       '<section class="sec"><h2 class="rv">Recent Works</h2><p class="sub rv">最近の作品</p>' + jg('recent', ALL.slice(0, shown), 'name', ROW_H.recent) + '<button class="more" id="moreBtn" data-act="more">MORE</button></section>' +
       '<section class="sec"><h2 class="rv">The Students</h2><p class="sub rv">学生の制作記録</p><div class="studs">' + studentTiles() + '</div></section>' +
       '<section class="sec"><h2 class="rv">A Year of Drawing</h2><p class="sub rv">毎日の積み重ねを、年間の記録として。</p>' + jg('year', yearPicks(), 'name', ROW_H.year) + '<div style="margin-top:48px">' + heatmap() + '</div></section>' +
@@ -738,14 +808,14 @@ function renderStudent(code) {
   const n = (+lym.slice(0,4) - +fym.slice(0,4)) * 12 + (+lym.slice(4) - +fym.slice(4));
   const laterTitle = (NUM[n] || n) + ' Month' + (n > 1 ? 's' : '') + ' Later';
   const days = new Set(ws.map(w => w.d)).size;
-  const span = Math.round((dUTC(last.d) - dUTC(first.d)) / 86400000);
+  const span = daysBetween(first, last);
   FLS = { segs: flipSegs(s), cur: 0 };
   const fws = FLS.segs.length ? FLS.segs[0].ws : [];
   flipNew(fws);
   const pair = first.id !== last.id ? [first, last] : [last];
   const pcap = pair.length === 2
-    ? 'FIRST ' + fmt(first.d) + ' / LATEST ' + fmt(last.d) + ' · ' + span + ' DAYS'
-    : 'LATEST ' + fmt(last.d);
+    ? '<span>はじめ　' + fmt(first.d) + '</span><span>いま　' + fmt(last.d) + '</span><span>' + num(span) + '日のあいだ</span>'
+    : '<span>いま　' + fmt(last.d) + '</span>';
   const flipHtml = fws.length >= 2
     ? '<section class="sec"><h2 class="rv">Flipbook</h2><p class="sub rv">描いた順に、パラパラと。</p>' + flipBlockHtml() + '</section>'
     : '';
@@ -794,7 +864,7 @@ document.addEventListener('click', e => {
   else if (a === 'order') setArchive({ order: t.dataset.order });
   else if (a === 'more') { shown += RECENT_STEP; renderRecent(); }
   else if (a === 'open') openLb(t.dataset.id);
-  else if (a === 'shuffle') shuffleHero(+t.dataset.i);
+  else if (a === 'shuffle') shuffleHero();
   else if (a === 'fplay') flipToggle();
   else if (a === 'fseg') flipSwitch(+t.dataset.i);
   else if (a === 'fnext') flipNext(t.dataset.code);
