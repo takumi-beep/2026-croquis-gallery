@@ -61,11 +61,11 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .sec h2{margin:0;font-weight:400;font-size:clamp(24px,3vw,30px)}
 .sec .sub{margin:4px 0 28px;font-size:15px;color:var(--grey)}
 /* 量の図 */
-.stack{max-width:520px;margin:0 auto}
+.stack{max-width:600px;margin:0 auto}
 .stack svg{display:block;width:100%;height:auto}
 .stack text{font-family:'Noto Sans JP',sans-serif;fill:var(--ink)}
 .stack text.g{fill:var(--grey)}
-.stknote{max-width:520px;margin:18px auto 0;font-size:13px;line-height:1.8;color:var(--grey);letter-spacing:.03em}
+.stknote{max-width:600px;margin:18px auto 0;font-size:13px;line-height:1.8;color:var(--grey);letter-spacing:.03em}
 /* パラパラ漫画 */
 .ftabs{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0 auto 20px}
 .ftabs .fn{margin-left:8px;font-size:11px;opacity:.6}
@@ -161,7 +161,7 @@ window.onerror = function (msg, src, line) { showErr_(msg + '（' + line + '行�
 setTimeout(function () { if (!LOADED) showErr_('データの読み込みに時間がかかっています。ページを再読み込みしてください。'); }, 20000);
 </script>
 <script>
-const BUILD = '2026-12-16-a';  // 版番号。フッターに小さく出る。古いページが表示されていないかの確認用
+const BUILD = '2026-12-18-b';  // 版番号。フッターに小さく出る。古いページが表示されていないかの確認用
 const SCHOOL = 'GIFU ACADEMY OF FOREST SCIENCE AND CULTURE';  // 左上とフッターに出る学校名
 const RECENT_STEP = 8;
 const ACADEMIC_YEAR = 2026;   // 年度（4月始まり）。0にすると最初の作品の日付から自動で決める
@@ -170,6 +170,8 @@ const HERO_MIN_DAYS = 90;     // 「はじめ」と「いま」の間がこの�
 // ▼ 量の図（積み上げた高さ） ▼
 const SHEET_MM = 0.09;        // A3コピー用紙1枚の厚み（mm）
 const TOTAL_SHEETS = 20000;   // 教室全体の累計の枚数（見積もり）
+const SELF_IMG = './self-portrait.png';   // 1.8mの山の隣に立つ自画像（リポジトリの index.html と同じ場所に置く。ファイル名は小文字）
+const SELF_NAME = '松井匠（身長1.8m）';  // 自画像の下に添える文字
 // ▼ 天気と気温の表示（Open-Meteo） ▼
 const WX_ON = true;           // false にすると天気と気温を出さない
 const WX_LAT = 35.57;         // 緯度。概略値。Googleマップで場所を長押しすると正確な数字が出る
@@ -495,7 +497,7 @@ function drawHero() {
     box.style.opacity = 1;
   }, 180);
 }
-// ---- 量の図：サイトにある絵と、教室全体の累計を、同じ縮尺の山で並べる ----
+// ---- 量の図：サイトにある絵と、教室全体の累計を、同じ縮尺の山で並べる。1.8mの山の隣に自画像 ----
 function stackHtml() {
   const n = ALL.length;
   const hSite = n * SHEET_MM / 1000;            // サイトにある絵の高さ（m）
@@ -504,21 +506,25 @@ function stackHtml() {
   const y = m => G - m * PPM;
   const bh = Math.max(hSite * PPM, 2), ah = hAll * PPM;
   const cmSite = Math.round(hSite * 100);
-  let s = '<svg viewBox="0 0 440 430" role="img" aria-label="サイトにある絵' + num(n) + '枚は約' + cmSite + 'センチ、教室全体の累計約' + num(TOTAL_SHEETS) + '枚は約' + hAll.toFixed(1) + 'メートル">' +
+  // 自画像：地面の線から、1.8mの山の高さまで。縦横比はそのまま、山の右に左下をそろえて置く。読み込めなければ画像も名前も隠す
+  const hideMe = 'this.parentNode.querySelectorAll(\'.me\').forEach(function(e){e.style.display=\'none\'})';
+  let s = '<svg viewBox="0 0 560 430" role="img" aria-label="サイトにある絵' + num(n) + '枚は約' + cmSite + 'センチ、教室全体の累計約' + num(TOTAL_SHEETS) + '枚は約' + hAll.toFixed(1) + 'メートル。右は身長1.8メートルの松井匠">' +
     '<defs><pattern id="sheets" width="4" height="3" patternUnits="userSpaceOnUse"><rect width="4" height="3" fill="#222120"/><rect y="2" width="4" height="1" fill="#6B685F"/></pattern></defs>';
-  [0.5, 1, 1.5, 2].forEach(m => { s += '<line x1="' + X0 + '" x2="420" y1="' + y(m) + '" y2="' + y(m) + '" stroke="#DDD9CF" stroke-dasharray="3 4"/>'; });
+  [0.5, 1, 1.5, 2].forEach(m => { s += '<line x1="' + X0 + '" x2="545" y1="' + y(m) + '" y2="' + y(m) + '" stroke="#DDD9CF" stroke-dasharray="3 4"/>'; });
   s += '<line x1="' + X0 + '" x2="' + X0 + '" y1="' + y(2) + '" y2="' + G + '" stroke="#6B685F"/>';
   [[0, '0'], [0.5, '0.5m'], [1, '1m'], [1.5, '1.5m'], [2, '2m']].forEach(t => {
     s += '<line x1="' + (X0 - 6) + '" x2="' + X0 + '" y1="' + y(t[0]) + '" y2="' + y(t[0]) + '" stroke="#6B685F"/>' +
       '<text class="g" x="' + (X0 - 10) + '" y="' + (y(t[0]) + 4) + '" text-anchor="end" font-size="12">' + t[1] + '</text>';
   });
-  s += '<rect x="140" y="' + (G - bh) + '" width="60" height="' + bh + '" fill="url(#sheets)"/>';
-  s += '<rect x="280" y="' + (G - ah) + '" width="80" height="' + ah + '" fill="url(#sheets)"/>';
-  s += '<line x1="' + X0 + '" x2="420" y1="' + G + '" y2="' + G + '" stroke="#222120" stroke-width="1.5"/>';
-  s += '<text class="g" x="170" y="' + (G - bh - 34) + '" text-anchor="middle" font-size="13">サイトにある絵</text>' +
-    '<text x="170" y="' + (G - bh - 12) + '" text-anchor="middle" font-size="17">' + num(n) + '枚　約' + cmSite + 'cm</text>';
-  s += '<text class="g" x="320" y="' + (G - ah - 34) + '" text-anchor="middle" font-size="13">教室全体の累計</text>' +
-    '<text x="320" y="' + (G - ah - 12) + '" text-anchor="middle" font-size="17">約' + num(TOTAL_SHEETS) + '枚　約' + hAll.toFixed(1) + 'm</text>';
+  s += '<rect x="110" y="' + (G - bh) + '" width="50" height="' + bh + '" fill="url(#sheets)"/>';
+  s += '<rect x="210" y="' + (G - ah) + '" width="70" height="' + ah + '" fill="url(#sheets)"/>';
+  s += '<image class="me" href="' + SELF_IMG + '" x="300" y="' + (G - ah) + '" width="84" height="' + ah + '" preserveAspectRatio="xMinYMax meet" onerror="' + hideMe + '"/>';
+  s += '<line x1="' + X0 + '" x2="545" y1="' + G + '" y2="' + G + '" stroke="#222120" stroke-width="1.5"/>';
+  s += '<text class="g" x="135" y="' + (G - bh - 34) + '" text-anchor="middle" font-size="13">サイトにある絵</text>' +
+    '<text x="135" y="' + (G - bh - 12) + '" text-anchor="middle" font-size="17">' + num(n) + '枚　約' + cmSite + 'cm</text>';
+  s += '<text class="g" x="245" y="' + (G - ah - 34) + '" text-anchor="middle" font-size="13">教室全体の累計</text>' +
+    '<text x="245" y="' + (G - ah - 12) + '" text-anchor="middle" font-size="17">約' + num(TOTAL_SHEETS) + '枚　約' + hAll.toFixed(1) + 'm</text>';
+  s += '<text class="me g" x="300" y="' + (G + 24) + '" font-size="13">' + esc(SELF_NAME) + '</text>';
   s += '</svg>';
   const pct = Math.min(100, Math.round(n / TOTAL_SHEETS * 100));
   return '<section class="sec"><h2 class="rv">Stack</h2><p class="sub rv">描かれた絵を、A3のコピー用紙として積み上げると。</p>' +
