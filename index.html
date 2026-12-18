@@ -4,6 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CROQUIS | Daily Drawing Archive</title>
+<meta name="description" content="クロッキー教室は、絵をうまく描くための実習ではありません。「よく見る」ことを身につけるための時間です。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CROQUIS | GIFU ACADEMY OF FOREST SCIENCE AND CULTURE">
+<meta property="og:title" content="CROQUIS | Daily Drawing Archive">
+<meta property="og:description" content="クロッキー教室は、絵をうまく描くための実習ではありません。「よく見る」ことを身につけるための時間です。">
+<meta property="og:url" content="https://takumi-beep.github.io/2026-croquis-gallery/">
+<meta property="og:image" content="https://takumi-beep.github.io/2026-croquis-gallery/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="CROQUIS | Daily Drawing Archive">
+<meta name="twitter:description" content="クロッキー教室は、絵をうまく描くための実習ではありません。「よく見る」ことを身につけるための時間です。">
+<meta name="twitter:image" content="https://takumi-beep.github.io/2026-croquis-gallery/og-image.png">
+<link rel="icon" href="./favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500&display=swap">
 <style>
 :root{--ecru:#F1EFE9;--ink:#222120;--grey:#6B685F;--rule:#DDD9CF;--tile:#EFECE5}
@@ -16,6 +33,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .band.e{background:var(--ecru)}
 .bar{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:28px 0 20px;border-bottom:1px solid var(--rule);font-size:15px;letter-spacing:.02em}
 .bar small{flex:none;font-size:13px;color:var(--grey);letter-spacing:.06em}
+.bar small a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 /* タイトル群（左）と天気（右） */
 .ttl{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;padding:60px 0 32px}
 .tt{min-width:0}
@@ -161,7 +179,7 @@ window.onerror = function (msg, src, line) { showErr_(msg + '（' + line + '行�
 setTimeout(function () { if (!LOADED) showErr_('データの読み込みに時間がかかっています。ページを再読み込みしてください。'); }, 20000);
 </script>
 <script>
-const BUILD = '2026-12-18-b';  // 版番号。フッターに小さく出る。古いページが表示されていないかの確認用
+const BUILD = '2026-12-18-d';  // 版番号。フッターに小さく出る。古いページが表示されていないかの確認用
 const SCHOOL = 'GIFU ACADEMY OF FOREST SCIENCE AND CULTURE';  // 左上とフッターに出る学校名
 const RECENT_STEP = 8;
 const ACADEMIC_YEAR = 2026;   // 年度（4月始まり）。0にすると最初の作品の日付から自動で決める
@@ -396,7 +414,7 @@ function orderChip(val, text) {
   return '<button class="chip' + (val === ST.order ? ' on' : '') + '" data-act="order" data-order="' + val + '">' + text + '</button>';
 }
 function bar(ay) {
-  return '<div class="bar"><button data-act="home">' + SCHOOL + '</button><small>' + ay + ' / ' + (ay + 1) + '</small></div>';
+  return '<div class="bar"><button data-act="home">' + SCHOOL + '</button><small><a href="./about.html">ABOUT</a>　' + ay + ' / ' + (ay + 1) + '</small></div>';
 }
 function foot() {
   return '<div class="band e"><div class="in foot"><span>' + SCHOOL + ' / CROQUIS ARCHIVE</span><span>UPDATED ' + esc(DATA.updatedAt || '') + ' <small>BUILD ' + BUILD + '</small></span></div></div>';
