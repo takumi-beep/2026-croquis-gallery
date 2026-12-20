@@ -41,6 +41,15 @@ a{color:inherit}
 .txt p{margin:0 0 2.2em;font-size:16px;line-height:2.1;letter-spacing:.03em}
 .txt p.lead{font-size:clamp(18px,2.4vw,22px);line-height:1.9}
 .txt p.sign{margin-top:3.2em;text-align:right;font-size:14px;color:var(--grey)}
+.arts{margin:0}
+.art{display:block;padding:18px 0;border-top:1px solid var(--rule);text-decoration:none;color:inherit}
+.art:last-child{border-bottom:1px solid var(--rule)}
+.art .ad{display:block;font-size:12px;letter-spacing:.1em;color:var(--grey)}
+.art .at{display:block;margin-top:2px;font-size:17px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--rule)}
+.art:hover .at{text-decoration-color:var(--ink)}
+.art .ax{display:block;margin-top:4px;font-size:13px;color:var(--grey);letter-spacing:.03em}
+.art .ar{font-size:12px;color:var(--grey)}
+.wr{max-width:680px;margin:0 auto;padding:0 0 40px}.wr h2{margin:0;font-weight:400;font-size:clamp(24px,3vw,30px)}.wr .sub{margin:4px 0 20px;font-size:15px;color:var(--grey)}
 .back{max-width:680px;margin:0 auto;padding:0 0 64px}
 .back a{font-size:13px;letter-spacing:.12em;color:var(--grey);text-underline-offset:3px}
 .foot{display:flex;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;padding:28px 0 40px;font-size:12px;letter-spacing:.08em;color:var(--grey)}
@@ -88,12 +97,28 @@ a{color:inherit}
 
 <p>でも、AIがつくったプロダクトを解凍しても、そこに人間はいません。<br>わたしたちは一体何を見せられているのでしょうか？</p>
 
-<p>クロッキー教室は「ノイズ」をつくっています。<br>人間が時間をつかって、自分の手でつくった「ノイズ」を並べ、<br>他人のつくった「ノイズ」をよく見て、<br>たどたどしい言葉でなぞることを繰り返しています。<br>1.8mのノイズと、これからも描かれるたくさんのノイズが誰かを健全にしますように。</p>
+<p>クロッキー教室は「ノイズ」をつくっています。<br>人間が時間をつかって、自分の手でつくった「ノイズ」を並べ、<br>他人のつくった「ノイズ」をよく見て、<br>たどたどしい言葉でなぞることを繰り返しています。<br>1.8mのノイズと、これからつくられるノイズが誰かを健全にしますように。</p>
 
 <p class="sign">木造建築専攻教員　松井匠</p>
   </div>
+  <div class="wr" id="wr" hidden><h2>Writing</h2><p class="sub">文章</p><div id="wrList"></div></div>
   <div class="back"><a href="./">← CROQUIS ARCHIVE</a></div>
 </div></div>
 <div class="band e"><div class="in foot"><span>GIFU ACADEMY OF FOREST SCIENCE AND CULTURE / CROQUIS ARCHIVE</span></div></div>
+<script>
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function artHtml(list) {
+  return '<div class="arts">' + list.map(a => '<a class="art" href="' + esc(a.u) + '" target="_blank" rel="noopener"><span class="ad">' + esc(a.d) + '</span><span class="at">' + esc(a.t) + ' <span class="ar">↗</span></span>' + (a.x ? '<span class="ax">' + esc(a.x) + '</span>' : '') + '</a>').join('') + '</div>';
+}
+fetch('./articles.json?t=' + Date.now(), { cache: 'no-store' })
+  .then(r => r.ok ? r.json() : null)
+  .then(j => {
+    const l = (j && Array.isArray(j.articles) ? j.articles : []).filter(a => /^https?:\/\//.test(a.u));
+    if (!l.length) return;
+    document.getElementById('wrList').innerHTML = artHtml(l);
+    document.getElementById('wr').hidden = false;
+  })
+  .catch(() => {});
+</script>
 </body>
 </html>

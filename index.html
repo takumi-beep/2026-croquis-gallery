@@ -136,6 +136,14 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
 /* Archive の月ボタンと並び順ボタン */
 .archbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px 24px;margin-bottom:28px}
+.arts{margin:0}
+.art{display:block;padding:18px 0;border-top:1px solid var(--rule);text-decoration:none;color:inherit}
+.art:last-child{border-bottom:1px solid var(--rule)}
+.art .ad{display:block;font-size:12px;letter-spacing:.1em;color:var(--grey)}
+.art .at{display:block;margin-top:2px;font-size:17px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--rule)}
+.art:hover .at{text-decoration-color:var(--ink)}
+.art .ax{display:block;margin-top:4px;font-size:13px;color:var(--grey);letter-spacing:.03em}
+.art .ar{font-size:12px;color:var(--grey)}
 .foot{display:flex;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;padding:28px 0 40px;font-size:12px;letter-spacing:.08em;color:var(--grey)}
 .foot small{font-size:10px;letter-spacing:.06em;opacity:.7}
 /* 拡大表示 */
@@ -179,7 +187,7 @@ window.onerror = function (msg, src, line) { showErr_(msg + '（' + line + '行�
 setTimeout(function () { if (!LOADED) showErr_('データの読み込みに時間がかかっています。ページを再読み込みしてください。'); }, 20000);
 </script>
 <script>
-const BUILD = '2026-12-18-d';  // 版番号。フッターに小さく出る。古いページが表示されていないかの確認用
+const BUILD = '2026-12-18-g';  // 版番号。フッターに小さく出る。古いページが表示されていないかの確認用
 const SCHOOL = 'GIFU ACADEMY OF FOREST SCIENCE AND CULTURE';  // 左上とフッターに出る学校名
 const RECENT_STEP = 8;
 const ACADEMIC_YEAR = 2026;   // 年度（4月始まり）。0にすると最初の作品の日付から自動で決める
@@ -222,6 +230,8 @@ const app = document.getElementById('app');
 const lb = document.getElementById('lb'), lbImg = document.getElementById('lbImg'), lbCap = document.getElementById('lbCap');
 const lbMsg = document.getElementById('lbMsg'), lbp = document.getElementById('lbp');
 let DATA, ALL = [], BYID = {}, COUNT = {}, CUR = [], LB = 0, shown = RECENT_STEP, JG = {}, HEROP = [], HEROS = null, HERO_BUSY = false, WX = null, WXFAIL = false;
+let ARTS = [], SITE_LEAD = '', LEADS = [];
+const LEAD_DEFAULT = 'クロッキー教室は、絵をうまく描くための実習ではありません。<br>「よく見る」ことを身につけるための時間です。';
 let ST = { code: null, month: 'ALL', order: 'new' };
 let FLS = { segs: [], cur: 0 };
 let FL = { ws: [], i: 0, timer: null, ok: {}, want: false, vis: true }, FLIO = null, RVIO = null;
@@ -419,6 +429,31 @@ function bar(ay) {
 function foot() {
   return '<div class="band e"><div class="in foot"><span>' + SCHOOL + ' / CROQUIS ARCHIVE</span><span>UPDATED ' + esc(DATA.updatedAt || '') + ' <small>BUILD ' + BUILD + '</small></span></div></div>';
 }
+function artHtml(list) {
+  return '<div class="arts">' + list.map(a => '<a class="art" href="' + esc(a.u) + '" target="_blank" rel="noopener"><span class="ad">' + esc(a.d) + '</span><span class="at">' + esc(a.t) + ' <span class="ar">↗</span></span>' + (a.x ? '<span class="ax">' + esc(a.x) + '</span>' : '') + '</a>').join('') + '</div>';
+}
+// 記事（アカデミーのブログへのリンク）。articles.json がなければ何も出さない。トップには新しい3件まで
+function artDraw() {
+  const box = document.getElementById('artBox');
+  if (!box) return;
+  if (!ARTS.length) { box.innerHTML = ''; return; }
+  box.innerHTML = '<section class="sec"><h2 class="rv">Writing</h2><p class="sub rv">文章</p><div class="rv">' + artHtml(ARTS.slice(0, 3)) + '</div></section>';
+  revealInit();
+}
+// トップの一文。スプレッドシートの「トップの文」タブに複数あれば、開くたびにランダムに選ぶ。なければ初期の文
+function leadHtml() { return SITE_LEAD ? esc(SITE_LEAD).replace(/\n/g, '<br>') : LEAD_DEFAULT; }
+function pickLead() {
+  if (!LEADS.length) return;
+  let s = LEADS[Math.floor(Math.random() * LEADS.length)];
+  if (LEADS.length > 1) { let n = 0; while (s === SITE_LEAD && n++ < 10) s = LEADS[Math.floor(Math.random() * LEADS.length)]; }
+  SITE_LEAD = s;
+}
+function artLoad() {
+  fetch('./articles.json?t=' + Date.now(), { cache: 'no-store' })
+    .then(r => r.ok ? r.json() : null)
+    .then(j => { ARTS = (j && Array.isArray(j.articles) ? j.articles : []).filter(a => /^https?:\/\//.test(a.u)); artDraw(); })
+    .catch(() => {});
+}
 function init(d) {
   DATA = d;
   DATA.students.forEach(s => {
@@ -427,6 +462,7 @@ function init(d) {
   });
   ALL.sort((a, b) => (b.d + b.t).localeCompare(a.d + a.t));
   renderHome();
+  artLoad();
   wxStart();
   showDebug();
 }
@@ -753,6 +789,7 @@ function renderHome() {
   flipStop();
   JG = {};
   shown = RECENT_STEP;
+  pickLead();
   if (!ALL.length) { app.innerHTML = '<div class="in"><p class="note" style="padding-top:48px">準備中です。</p></div>'; LOADED = true; return; }
   const ay = ayStart();
   setHeroStudent(pickHeroStudent());
@@ -765,7 +802,7 @@ function renderHome() {
   }
   app.innerHTML =
     '<div class="band e"><div class="in">' + bar(ay) +
-      '<div class="ttl"><div class="tt"><h1>CROQUIS</h1><p class="jp">クロッキー教室は、絵をうまく描くための実習ではありません。<br>「よく見る」ことを身につけるための時間です。</p><p class="en">DAILY DRAWING ARCHIVE</p></div>' + wxBox() + '</div>' +
+      '<div class="ttl"><div class="tt"><h1>CROQUIS</h1><p class="jp">' + leadHtml() + '</p><p class="en">DAILY DRAWING ARCHIVE</p></div>' + wxBox() + '</div>' +
       '<div id="heroBox">' + heroRow(HEROP, 'shuffle') + '</div>' +
       '<div class="hcap" id="hcap">' + heroCapHtml() + '</div>' +
       '<p class="cap0"><span id="hwho">' + heroWhoHtml() + '</span><span class="hint">タップで、別の人へ</span></p></div></div>' +
@@ -775,11 +812,13 @@ function renderHome() {
       '<section class="sec"><h2 class="rv">Recent Works</h2><p class="sub rv">最近の作品</p>' + jg('recent', ALL.slice(0, shown), 'name', ROW_H.recent) + '<button class="more" id="moreBtn" data-act="more">MORE</button></section>' +
       '<section class="sec"><h2 class="rv">The Students</h2><p class="sub rv">学生の制作記録</p><div class="studs">' + studentTiles() + '</div></section>' +
       '<section class="sec"><h2 class="rv">A Year of Drawing</h2><p class="sub rv">毎日の積み重ねを、年間の記録として。</p>' + jg('year', yearPicks(), 'name', ROW_H.year) + '<div style="margin-top:48px">' + heatmap() + '</div></section>' +
+      '<div id="artBox"></div>' +
     '</div></div>' + foot();
   layoutAll();
   syncRecent();
   revealInit();
   wxDraw();
+  artDraw();
   if (fs) flipBegin(!REDUCE);
   window.scrollTo(0, 0);
   LOADED = true;
@@ -922,12 +961,24 @@ window.addEventListener('resize', () => {
   clearTimeout(resizeT);
   resizeT = setTimeout(layoutAll, 200);
 });
+// トップの文の一覧。最大2秒だけ待ち、読めなければ初期の文で始める（文が切り替わって見えないように、表示の前に済ませる）
+const leadReady = Promise.race([
+  fetch('./site.json?t=' + Date.now(), { cache: 'no-store' })
+    .then(r => r.ok ? r.json() : null)
+    .then(j => {
+      if (!j) return;
+      const l = Array.isArray(j.leads) ? j.leads : (typeof j.lead === 'string' ? [j.lead] : []);
+      LEADS = l.map(s => String(s).trim()).filter(Boolean);
+    })
+    .catch(() => {}),
+  new Promise(r => setTimeout(r, 2000))
+]);
 fetch('./gallery-index.json?t=' + Date.now(), { cache: 'no-store' })
   .then(function (res) {
     if (!res.ok) throw new Error('データファイルが見つかりません（HTTP ' + res.status + '）');
     return res.json();
   })
-  .then(function (d) { init(d); })
+  .then(function (d) { return leadReady.then(function () { init(d); }); })
   .catch(function (e) { showErr_('データを読み込めませんでした。' + (e && e.message ? e.message : '')); });
 </script>
 </body>
