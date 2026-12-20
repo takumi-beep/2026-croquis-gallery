@@ -187,12 +187,14 @@ window.onerror = function (msg, src, line) { showErr_(msg + '（' + line + '行�
 setTimeout(function () { if (!LOADED) showErr_('データの読み込みに時間がかかっています。ページを再読み込みしてください。'); }, 20000);
 </script>
 <script>
-const BUILD = '2026-12-18-g';  // 版番号。フッターに小さく出る。古いページが表示されていないかの確認用
+const BUILD = '2026-12-20-b';  // 版番号。フッターに小さく出る。古いページが表示されていないかの確認用
 const SCHOOL = 'GIFU ACADEMY OF FOREST SCIENCE AND CULTURE';  // 左上とフッターに出る学校名
+const SCHOOL_CLASS = 'CROQUIS CLASS';  // 左上の学校名のうしろに添える文字
 const RECENT_STEP = 8;
 const ACADEMIC_YEAR = 2026;   // 年度（4月始まり）。0にすると最初の作品の日付から自動で決める
 // ▼ 最初の画面（同じ人の「はじめ」と「いま」） ▼
 const HERO_MIN_DAYS = 90;     // 「はじめ」と「いま」の間がこの日数以上ある学生から選ぶ
+const NOW_STALE_DAYS = 60;    // その学生の最後の絵が、サイト全体の最新の日付よりこの日数以上前なら、「いま」を「さいご」と表示する
 // ▼ 量の図（積み上げた高さ） ▼
 const SHEET_MM = 0.09;        // A3コピー用紙1枚の厚み（mm）
 const TOTAL_SHEETS = 20000;   // 教室全体の累計の枚数（見積もり）
@@ -424,7 +426,7 @@ function orderChip(val, text) {
   return '<button class="chip' + (val === ST.order ? ' on' : '') + '" data-act="order" data-order="' + val + '">' + text + '</button>';
 }
 function bar(ay) {
-  return '<div class="bar"><button data-act="home">' + SCHOOL + '</button><small><a href="./about.html">ABOUT</a>　' + ay + ' / ' + (ay + 1) + '</small></div>';
+  return '<div class="bar"><button data-act="home">' + SCHOOL + '　' + SCHOOL_CLASS + '</button><small><a href="./about.html">ABOUT</a>　' + ay + ' / ' + (ay + 1) + '</small></div>';
 }
 function foot() {
   return '<div class="band e"><div class="in foot"><span>' + SCHOOL + ' / CROQUIS ARCHIVE</span><span>UPDATED ' + esc(DATA.updatedAt || '') + ' <small>BUILD ' + BUILD + '</small></span></div></div>';
@@ -498,8 +500,10 @@ function setHeroStudent(s) {
   else HEROP = [ALL[0]];
 }
 // 2枚の下の日付：それぞれの絵の左端にそろえる
+// 最後の絵が古い学生（途中でやめた人など）には、「いま」ではなく「さいご」と付ける
+function nowLabel(w) { return ALL.length && daysBetween(w, ALL[0]) >= NOW_STALE_DAYS ? 'さいご' : 'いま'; }
 function heroCapHtml() {
-  const lab = HEROP.length === 2 ? ['はじめ', 'いま'] : ['いま'];
+  const lab = HEROP.length === 2 ? ['はじめ', nowLabel(HEROP[1])] : [nowLabel(HEROP[0])];
   return HEROP.map((w, i) => '<button style="flex-grow:' + ar(w).toFixed(4) + '" data-act="open" data-id="' + w.id + '"><span>' + lab[i] + '　' + fmt(w.d) + '</span></button>').join('');
 }
 // 一番下の行の左側：名前と、2枚のあいだの日数
@@ -877,8 +881,8 @@ function renderStudent(code) {
   flipNew(fws);
   const pair = first.id !== last.id ? [first, last] : [last];
   const pcap = pair.length === 2
-    ? '<span>はじめ　' + fmt(first.d) + '</span><span>いま　' + fmt(last.d) + '</span><span>' + num(span) + '日のあいだ</span>'
-    : '<span>いま　' + fmt(last.d) + '</span>';
+    ? '<span>はじめ　' + fmt(first.d) + '</span><span>' + nowLabel(last) + '　' + fmt(last.d) + '</span><span>' + num(span) + '日のあいだ</span>'
+    : '<span>' + nowLabel(last) + '　' + fmt(last.d) + '</span>';
   const flipHtml = fws.length >= 2
     ? '<section class="sec"><h2 class="rv">Flipbook</h2><p class="sub rv">描いた順に、パラパラと。</p>' + flipBlockHtml() + '</section>'
     : '';
