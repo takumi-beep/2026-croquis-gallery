@@ -144,6 +144,11 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .art:hover .at{text-decoration-color:var(--ink)}
 .art .ax{display:block;margin-top:4px;font-size:13px;color:var(--grey);letter-spacing:.03em}
 .art .ar{font-size:12px;color:var(--grey)}
+.vids{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;align-items:start}
+.vid{margin:0;position:relative;border-radius:18px;overflow:hidden;border:1px solid rgba(0,0,0,.06);background:#fff}
+.vid video{display:block;width:100%;height:auto;background:#EFECE5}
+.vcap{padding:10px 14px 12px;font-size:13px;color:var(--grey);letter-spacing:.04em}
+@media(max-width:700px){.vids{grid-template-columns:1fr}}
 .foot{display:flex;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;padding:28px 0 40px;font-size:12px;letter-spacing:.08em;color:var(--grey)}
 .foot small{font-size:10px;letter-spacing:.06em;opacity:.7}
 /* 拡大表示 */
@@ -187,7 +192,7 @@ window.onerror = function (msg, src, line) { showErr_(msg + '（' + line + '行�
 setTimeout(function () { if (!LOADED) showErr_('データの読み込みに時間がかかっています。ページを再読み込みしてください。'); }, 20000);
 </script>
 <script>
-const BUILD = '2026-12-20-b';  // 版番号。フッターに小さく出る。古いページが表示されていないかの確認用
+const BUILD = '2026-12-21-c';  // 版番号。フッターに小さく出る。古いページが表示されていないかの確認用
 const SCHOOL = 'GIFU ACADEMY OF FOREST SCIENCE AND CULTURE';  // 左上とフッターに出る学校名
 const SCHOOL_CLASS = 'CROQUIS CLASS';  // 左上の学校名のうしろに添える文字
 const RECENT_STEP = 8;
@@ -195,6 +200,11 @@ const ACADEMIC_YEAR = 2026;   // 年度（4月始まり）。0にすると最初
 // ▼ 最初の画面（同じ人の「はじめ」と「いま」） ▼
 const HERO_MIN_DAYS = 90;     // 「はじめ」と「いま」の間がこの日数以上ある学生から選ぶ
 const NOW_STALE_DAYS = 60;    // その学生の最後の絵が、サイト全体の最新の日付よりこの日数以上前なら、「いま」を「さいご」と表示する
+// ▼ 教室の動画（リポジトリの index.html と同じ場所に置く）。ファイルがなければ、その動画は出ない ▼
+const VIDEOS = [
+  { src: './classroom-1.mp4', poster: './classroom-1.jpg', caption: '' },
+  { src: './classroom-2.mp4', poster: './classroom-2.jpg', caption: '' }
+];
 // ▼ 量の図（積み上げた高さ） ▼
 const SHEET_MM = 0.09;        // A3コピー用紙1枚の厚み（mm）
 const TOTAL_SHEETS = 20000;   // 教室全体の累計の枚数（見積もり）
@@ -431,6 +441,32 @@ function bar(ay) {
 function foot() {
   return '<div class="band e"><div class="in foot"><span>' + SCHOOL + ' / CROQUIS ARCHIVE</span><span>UPDATED ' + esc(DATA.updatedAt || '') + ' <small>BUILD ' + BUILD + '</small></span></div></div>';
 }
+// ---- 教室の動画。見えている間だけ、音なしで繰り返し再生する ----
+function videoHtml() {
+  if (!VIDEOS.length) return '';
+  return '<section class="sec" id="vidSec"><h2 class="rv">Classroom</h2><p class="sub rv">教室の様子</p><div class="vids rv">' + VIDEOS.map(v =>
+    '<figure class="vid"><video src="' + esc(v.src) + '" ' + (v.poster ? 'poster="' + esc(v.poster) + '" ' : '') + 'muted loop playsinline webkit-playsinline preload="metadata"' + (REDUCE ? ' controls' : '') + ' aria-label="クロッキー教室の様子" onerror="vidErr(this)"></video>' +
+    (v.caption ? '<figcaption class="vcap">' + esc(v.caption) + '</figcaption>' : '') + '</figure>').join('') + '</div></section>';
+}
+// 読み込めない動画は枠ごと消し、1本もなくなったら見出しも消す
+function vidErr(el) {
+  const f = el.closest('.vid');
+  if (f) f.remove();
+  const s = document.getElementById('vidSec');
+  if (s && !s.querySelector('.vid')) s.remove();
+}
+function vidPlay(v) { const p = v.play && v.play(); if (p && p.catch) p.catch(() => {}); }
+let VIO = null;
+function vidStop() { if (VIO) { VIO.disconnect(); VIO = null; } }
+function vidWatch() {
+  vidStop();
+  const vs = Array.from(document.querySelectorAll('.vid video'));
+  vs.forEach(v => { v.muted = true; v.loop = true; });
+  if (REDUCE || !vs.length) return;
+  if (!('IntersectionObserver' in window)) { vs.forEach(vidPlay); return; }
+  VIO = new IntersectionObserver(es => es.forEach(en => { const v = en.target; if (en.isIntersecting) { if (v.dataset.out) { v.currentTime = 0; delete v.dataset.out; } vidPlay(v); } else { v.pause(); v.dataset.out = '1'; } }), { threshold: 0.25 });
+  vs.forEach(v => VIO.observe(v));
+}
 function artHtml(list) {
   return '<div class="arts">' + list.map(a => '<a class="art" href="' + esc(a.u) + '" target="_blank" rel="noopener"><span class="ad">' + esc(a.d) + '</span><span class="at">' + esc(a.t) + ' <span class="ar">↗</span></span>' + (a.x ? '<span class="ax">' + esc(a.x) + '</span>' : '') + '</a>').join('') + '</div>';
 }
@@ -463,7 +499,8 @@ function init(d) {
     s.works.forEach(w => { ALL.push(w); BYID[w.id] = w; COUNT[w.d] = (COUNT[w.d] || 0) + 1; });
   });
   ALL.sort((a, b) => (b.d + b.t).localeCompare(a.d + a.t));
-  renderHome();
+  if (history.state && history.state.lb) history.replaceState({}, '');
+  route((history.state && history.state.y) || 0);
   artLoad();
   wxStart();
   showDebug();
@@ -735,13 +772,16 @@ function flipWatch() {
       if (en.isIntersecting) { if (FL.want && !FL.timer) flipRun(); }
       else flipHalt();
     });
-  }, { threshold: 0.2 });
+  }, { threshold: 0.05 });
   FLIO.observe(st);
 }
 // 表示した直後の準備。auto が true なら、画面に入ったら自動で再生する
 function flipBegin(auto) {
   if (FL.ws.length < 2) return;
   flipShow(0);
+  // 見えたらすぐ動くよう、最初の12コマを先に読み込んでおく（最初の画面の絵が読み込まれたあとに始める）
+  const ok0 = FL.ok, n0 = FL.ws.length;
+  setTimeout(function () { if (FL.ok !== ok0) return; for (let k = 0; k < 12; k++) flipPre(k % n0); }, 400);
   FL.want = !!auto;
   flipWatch();
   if (auto && !FLIO) flipRun();
@@ -789,7 +829,8 @@ function flipNext(code) {
   flipBegin(!REDUCE);
 }
 function renderHome() {
-  closeLb();
+  hideLb();
+  vidStop();
   flipStop();
   JG = {};
   shown = RECENT_STEP;
@@ -812,6 +853,7 @@ function renderHome() {
       '<p class="cap0"><span id="hwho">' + heroWhoHtml() + '</span><span class="hint">タップで、別の人へ</span></p></div></div>' +
     '<div class="band"><div class="in">' +
       flipHtml +
+      videoHtml() +
       stackHtml() +
       '<section class="sec"><h2 class="rv">Recent Works</h2><p class="sub rv">最近の作品</p>' + jg('recent', ALL.slice(0, shown), 'name', ROW_H.recent) + '<button class="more" id="moreBtn" data-act="more">MORE</button></section>' +
       '<section class="sec"><h2 class="rv">The Students</h2><p class="sub rv">学生の制作記録</p><div class="studs">' + studentTiles() + '</div></section>' +
@@ -823,6 +865,7 @@ function renderHome() {
   revealInit();
   wxDraw();
   artDraw();
+  vidWatch();
   if (fs) flipBegin(!REDUCE);
   window.scrollTo(0, 0);
   LOADED = true;
@@ -848,13 +891,15 @@ function setArchive(p) {
   const s = DATA.students.find(x => x.code === ST.code);
   const box = document.getElementById('archBox');
   if (!s || !box) return;
-  closeLb();
+  hideLb();
   box.innerHTML = archiveInner(s);
   layoutJG('arch');
   revealInit();
 }
 function renderStudent(code) {
-  closeLb();
+  hideLb();
+  vidStop();
+  LOADED = true;
   flipStop();
   JG = {};
   ST = { code: code, month: 'ALL', order: 'new' };
@@ -916,17 +961,47 @@ function openLb(id) {
   let i = CUR.findIndex(w => w.id === id);
   if (i < 0) { if (!BYID[id]) return; CUR = [BYID[id]]; i = 0; }
   LB = i;
+  if (lb.hidden) history.pushState({ lb: true }, '', location.href);
   showLb();
 }
-function closeLb() { lb.hidden = true; lbImg.removeAttribute('src'); }
+// 拡大表示を隠すだけ（履歴は触らない）
+function hideLb() { lb.hidden = true; lbImg.removeAttribute('src'); }
+// 利用者が×や背景で閉じたとき。拡大表示を開いたときに積んだ履歴を、ひとつ戻す
+let IGNORE_POP = false;
+function closeLb() {
+  const had = !lb.hidden;
+  hideLb();
+  if (had && history.state && history.state.lb) { IGNORE_POP = true; history.back(); }
+}
+// ---- ブラウザの「戻る」「進む」に対応する（#s=S03 が、その学生のページ） ----
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+function route(y) {
+  const m = location.hash.match(/^#s=(S\d+)$/);
+  if (m && DATA.students.some(s => s.code === m[1])) renderStudent(m[1]);
+  else renderHome();
+  if (y) requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo(0, y)));
+}
+// 画面を切り替えるとき、いまの場所（スクロール位置）を記録してから、新しい履歴を積む
+function go(hash) {
+  const target = hash ? '#' + hash : '';
+  history.replaceState(Object.assign({}, history.state, { y: window.scrollY }), '');
+  if ((location.hash || '') !== target) history.pushState({}, '', target ? target : location.pathname + location.search);
+  route(0);
+}
+window.addEventListener('popstate', e => {
+  if (IGNORE_POP) { IGNORE_POP = false; return; }
+  if (!lb.hidden) { hideLb(); return; }
+  if (e.state && e.state.lb) return;
+  route((e.state && e.state.y) || 0);
+});
 function step(n) { LB = (LB + n + CUR.length) % CUR.length; showLb(); }
 document.addEventListener('click', e => {
   if (!lb.hidden && (e.target === lb || e.target === lbp)) { closeLb(); return; }
   const t = e.target.closest('[data-act]');
   if (!t) return;
   const a = t.dataset.act;
-  if (a === 'home') renderHome();
-  else if (a === 'student') renderStudent(t.dataset.code);
+  if (a === 'home') go('');
+  else if (a === 'student') go('s=' + t.dataset.code);
   else if (a === 'month') setArchive({ month: t.dataset.month });
   else if (a === 'order') setArchive({ order: t.dataset.order });
   else if (a === 'more') { shown += RECENT_STEP; renderRecent(); }
